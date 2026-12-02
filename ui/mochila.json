@@ -1,0 +1,433 @@
+{
+	"tipo": "panel",
+	"posicion": "der",
+	"margen": 24,
+	"movible": true,
+	"hijos": [
+		{
+			"tipo": "horizontal",
+			"hijos": [
+				{
+					"tipo": "texto",
+					"texto": "MOCHILA",
+					"estilo": "titulo"
+				},
+				{
+					"tipo": "espacio"
+				},
+				{
+					"tipo": "boton",
+					"texto": "X",
+					"accion": "ui:cerrar",
+					"tooltip": "Cerrar (I o Esc)"
+				}
+			]
+		},
+		{
+			"tipo": "horizontal",
+			"separacion": 18,
+			"hijos": [
+				{
+					"tipo": "vertical",
+					"separacion": 8,
+					"hijos": [
+						{
+							"tipo": "rejilla",
+							"columnas": 3,
+							"separacion": 6,
+							"hijos": [
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.especial",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "especial"
+											},
+											"silueta": "res://sprites/ui/siluetas/especial.png",
+											"tooltip": "{karth.nombres.especial}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.especial}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.casco",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "casco"
+											},
+											"silueta": "res://sprites/ui/siluetas/casco.png",
+											"tooltip": "{karth.nombres.casco}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.casco}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.amuleto",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "amuleto"
+											},
+											"silueta": "res://sprites/ui/siluetas/amuleto.png",
+											"tooltip": "{karth.nombres.amuleto}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.amuleto}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.arma",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "arma"
+											},
+											"silueta": "res://sprites/ui/siluetas/arma.png",
+											"tooltip": "{karth.nombres.arma}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.arma}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"hijos": [
+										{
+											"tipo": "texto",
+											"texto": "{karth.clase}",
+											"estilo": "titulo",
+											"tam": 15,
+											"alinear": "centro"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.cifras}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro",
+											"ajustar": true
+										}
+									],
+									"tamano": [
+										110,
+										0
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.armadura",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "armadura"
+											},
+											"silueta": "res://sprites/ui/siluetas/armadura.png",
+											"tooltip": "{karth.nombres.armadura}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.armadura}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.piernas",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "piernas"
+											},
+											"silueta": "res://sprites/ui/siluetas/piernas.png",
+											"tooltip": "{karth.nombres.piernas}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.piernas}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "vertical",
+									"separacion": 2,
+									"hijos": [
+										{
+											"tipo": "ranura",
+											"objeto": "@karth.equipo.botas",
+											"tam": 46,
+											"accion": "equipo",
+											"arrastrable": true,
+											"al_soltar": "equipar",
+											"acepta": {
+												"slot": "botas"
+											},
+											"silueta": "res://sprites/ui/siluetas/botas.png",
+											"tooltip": "{karth.nombres.botas}: vacío"
+										},
+										{
+											"tipo": "texto",
+											"texto": "{karth.nombres.botas}",
+											"estilo": "tenue",
+											"tam": 11,
+											"alinear": "centro"
+										}
+									]
+								},
+								{
+									"tipo": "espacio"
+								}
+							]
+						},
+						{
+							"tipo": "texto",
+							"texto": "{karth.resumen}",
+							"estilo": "tenue",
+							"tam": 12,
+							"alinear": "centro"
+						}
+					]
+				},
+				{
+					"tipo": "vertical",
+					"separacion": 6,
+					"hijos": [
+						{
+							"tipo": "pestanas",
+							"seleccion": "@karth.ui.pestana_mochila",
+							"ancho": 330,
+							"alto": 300,
+							"paginas": [
+								{
+									"titulo": "Todo",
+									"hijos": [
+										{
+											"tipo": "texto",
+											"texto": "(nada en esta pestaña)",
+											"estilo": "tenue",
+											"visible": "@!karth.mochila.todo"
+										},
+										{
+											"tipo": "lista",
+											"ancho": 316,
+											"alto": 262,
+											"hijos": [
+												{
+													"tipo": "ranuras",
+													"objetos": "@karth.mochila.todo",
+													"cantidad": "@karth.mochila.n_todo",
+													"columnas": 6,
+													"tam_ranura": 46,
+													"accion": "objeto",
+													"arrastrable": true,
+													"al_soltar": "quitar",
+													"acepta": {
+														"a_mochila": true
+													}
+												}
+											]
+										}
+									]
+								},
+								{
+									"titulo": "Equipo",
+									"hijos": [
+										{
+											"tipo": "texto",
+											"texto": "(nada en esta pestaña)",
+											"estilo": "tenue",
+											"visible": "@!karth.mochila.equipo"
+										},
+										{
+											"tipo": "lista",
+											"ancho": 316,
+											"alto": 262,
+											"hijos": [
+												{
+													"tipo": "ranuras",
+													"objetos": "@karth.mochila.equipo",
+													"cantidad": "@karth.mochila.n_equipo",
+													"columnas": 6,
+													"tam_ranura": 46,
+													"accion": "objeto",
+													"arrastrable": true,
+													"al_soltar": "quitar",
+													"acepta": {
+														"a_mochila": true
+													}
+												}
+											]
+										}
+									]
+								},
+								{
+									"titulo": "Usables",
+									"hijos": [
+										{
+											"tipo": "texto",
+											"texto": "(nada en esta pestaña)",
+											"estilo": "tenue",
+											"visible": "@!karth.mochila.consumible"
+										},
+										{
+											"tipo": "lista",
+											"ancho": 316,
+											"alto": 262,
+											"hijos": [
+												{
+													"tipo": "ranuras",
+													"objetos": "@karth.mochila.consumible",
+													"cantidad": "@karth.mochila.n_consumible",
+													"columnas": 6,
+													"tam_ranura": 46,
+													"accion": "objeto",
+													"arrastrable": true,
+													"al_soltar": "quitar",
+													"acepta": {
+														"a_mochila": true
+													}
+												}
+											]
+										}
+									]
+								},
+								{
+									"titulo": "Materiales",
+									"hijos": [
+										{
+											"tipo": "texto",
+											"texto": "(nada en esta pestaña)",
+											"estilo": "tenue",
+											"visible": "@!karth.mochila.material"
+										},
+										{
+											"tipo": "lista",
+											"ancho": 316,
+											"alto": 262,
+											"hijos": [
+												{
+													"tipo": "ranuras",
+													"objetos": "@karth.mochila.material",
+													"cantidad": "@karth.mochila.n_material",
+													"columnas": 6,
+													"tam_ranura": 46,
+													"accion": "objeto",
+													"arrastrable": true,
+													"al_soltar": "quitar",
+													"acepta": {
+														"a_mochila": true
+													}
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"tipo": "horizontal",
+							"hijos": [
+								{
+									"tipo": "texto",
+									"texto": "{karth.mochila.casillas}",
+									"tam": 12,
+									"estilo": "tenue",
+									"visible": "@!karth.mochila.lleno"
+								},
+								{
+									"tipo": "texto",
+									"texto": "{karth.mochila.casillas} (llena)",
+									"tam": 12,
+									"color": "lleno",
+									"visible": "@karth.mochila.lleno"
+								},
+								{
+									"tipo": "espacio"
+								},
+								{
+									"tipo": "boton",
+									"texto": "Ordenar: {karth.mochila.orden}",
+									"accion": "orden"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"tipo": "texto",
+			"texto": "Arrastra a una ranura para equipar · Clic: usar o equipar · Clic derecho: opciones · [I] cerrar",
+			"estilo": "tenue",
+			"tam": 12
+		}
+	]
+}

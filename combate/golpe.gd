@@ -29,7 +29,8 @@ static func aplicar_en_area(arbol: SceneTree, grupo: String, centro: Vector3, ra
 		var g := golpe.duplicate()
 		g["punto"] = punto_cercano.lerp(centro, 0.4)
 		var res: String = cuerpo.recibir_golpe(g)
-		resultados.append({"cuerpo": cuerpo, "resultado": res, "punto": g["punto"]})
+		resultados.append({"cuerpo": cuerpo, "resultado": res, "punto": g["punto"],
+				"dano": float(g.get("dano_hecho", g.get("dano", 0.0)))})
 	return resultados
 
 

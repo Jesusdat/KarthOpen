@@ -6,6 +6,11 @@
 	"separacion": 6,
 	"hijos": [
 		{
+			"tipo": "texto",
+			"texto": "{jugador.clase}",
+			"tam": 14
+		},
+		{
 			"tipo": "barra",
 			"tamano": [
 				320,
@@ -20,6 +25,17 @@
 			"tipo": "barra",
 			"tamano": [
 				320,
+				10
+			],
+			"valor": "@jugador.escudo",
+			"max": "@jugador.vida_max",
+			"color": "#7fb8e8",
+			"visible": "@jugador.con_escudo"
+		},
+		{
+			"tipo": "barra",
+			"tamano": [
+				320,
 				12
 			],
 			"valor": "@jugador.estamina",
@@ -27,10 +43,15 @@
 			"color": "#4fbf5a"
 		},
 		{
-			"tipo": "texto",
-			"estilo": "tenue",
-			"tam": 13,
-			"texto": "WASD mover · Shift correr · Espacio saltar · Ctrl/C esquivar · Clic izq atacar (mantener = pesado) · Clic der bloquear · Q fijar · Esc soltar ratón"
+			"tipo": "barra",
+			"tamano": [
+				320,
+				12
+			],
+			"valor": "@jugador.energia",
+			"max": "@jugador.energia_max",
+			"color": "#3d8bd8",
+			"texto": "Energía {jugador.energia}/{jugador.energia_max}"
 		}
 	]
 }

@@ -1,0 +1,20 @@
+{
+	"tipo": "panel",
+	"capa": "modal",
+	"posicion": "centro",
+	"cerrar_con_esc": false,
+	"hijos": [
+		{"tipo": "texto", "texto": "Elige tu clase", "estilo": "titulo", "tam": 26, "alinear": "centro"},
+		{"tipo": "texto", "texto": "{clases.bando}", "estilo": "tenue", "alinear": "centro"},
+		{"tipo": "horizontal", "separacion": 14, "repetir": "@clases.lista", "como": "clase", "elemento":
+			{"tipo": "panel", "tamano": [290, 330], "hijos": [
+				{"tipo": "texto", "texto": "{clase.nombre}", "estilo": "titulo", "tam": 20, "alinear": "centro"},
+				{"tipo": "texto", "texto": "{clase.desc}", "ajustar": true, "tamano": [260, 0]},
+				{"tipo": "texto", "texto": "Habilidades", "estilo": "tenue", "tam": 13},
+				{"tipo": "texto", "texto": "{clase.habilidades}", "ajustar": true, "tam": 14, "tamano": [260, 0]},
+				{"tipo": "espacio", "expandir_v": true},
+				{"tipo": "boton", "texto": "Elegir {clase.nombre}", "accion": "clase", "datos": {"id": "@clase.id"}}
+			]}
+		}
+	]
+}

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://mundo/prueba.gd" id="1_prueba"]
 [ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
 [ext_resource type="PackedScene" path="res://modelos/colono.glb" id="6_colono"]
 [ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
+[ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
 sky_top_color = Color(0.32, 0.36, 0.45, 1)
@@ -102,3 +103,7 @@ script = ExtResource("7_guarida")
 cantidad = 3
 radio = 6.0
 reaparicion = 25.0
+
+[node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("8_interfaz")
+jugador = NodePath("../Jugador")

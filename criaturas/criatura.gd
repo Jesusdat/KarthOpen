@@ -37,6 +37,13 @@ var _destino_ronda := Vector3.ZERO
 var _sin_golpes := 0.0
 var _dir_ataque := Vector3.FORWARD
 var _gravedad := 16.0
+# estados que ponen las habilidades
+var _lento := 0.0                # 0.4 = camina 40 % más lento
+var _t_lento := 0.0
+var _marca := 1.0                # recibe × este daño
+var _t_marca := 0.0
+var _sangrados: Array = []       # [{"dps", "t"}]
+var _t_tic := 0.0
 
 
 ## Prepara la criatura desde los datos. Llamar antes de añadirla al árbol.
@@ -87,6 +94,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravedad * delta
 	if _objetivo == null or not is_instance_valid(_objetivo):
 		_objetivo = get_tree().get_first_node_in_group("jugador") as Node3D
+	_estados(delta)
+	if not vivo and estado != Estado.MUERTA:
+		return
 
 	# el aguante vuelve si no le pegan
 	_sin_golpes += delta
@@ -232,7 +242,11 @@ func _regresa(delta: float) -> void:
 func recibir_golpe(golpe: Dictionary) -> String:
 	if not vivo:
 		return ""
-	vida -= float(golpe.get("dano", 0.0))
+	var dano := float(golpe.get("dano", 0.0)) * _marca
+	golpe["dano_hecho"] = dano
+	vida -= dano
+	for e in golpe.get("estados", []):
+		poner_estado(e)
 	_sin_golpes = 0.0
 	herida.emit(self)
 	if _modelo:
@@ -258,12 +272,71 @@ func recibir_golpe(golpe: Dictionary) -> String:
 	return "dano"
 
 
+## Estados de las habilidades: {"tipo": "ralentizar", "pct", "dur"}, {"tipo": "marca", "mult", "dur"},
+## {"tipo": "sangrado", "total", "dur"}.
+func poner_estado(e: Dictionary) -> void:
+	match String(e.get("tipo", "")):
+		"ralentizar":
+			_lento = maxf(_lento, clampf(float(e.get("pct", 0.3)), 0.0, 0.9))
+			_t_lento = maxf(_t_lento, float(e.get("dur", 3.0)))
+		"marca":
+			_marca = maxf(_marca, float(e.get("mult", 1.2)))
+			_t_marca = maxf(_t_marca, float(e.get("dur", 6.0)))
+		"sangrado":
+			var dur := maxf(float(e.get("dur", 4.0)), 0.1)
+			_sangrados.append({"dps": float(e.get("total", 0.0)) / dur, "t": dur})
+
+
+## ¿Tiene algún estado? (para pruebas y para el HUD más adelante)
+func tiene_estado(tipo: String) -> bool:
+	match tipo:
+		"ralentizar": return _t_lento > 0.0
+		"marca": return _t_marca > 0.0
+		"sangrado": return not _sangrados.is_empty()
+	return false
+
+
+func _estados(delta: float) -> void:
+	if _t_lento > 0.0:
+		_t_lento -= delta
+		if _t_lento <= 0.0:
+			_lento = 0.0
+	if _t_marca > 0.0:
+		_t_marca -= delta
+		if _t_marca <= 0.0:
+			_marca = 1.0
+	if _sangrados.is_empty() or not vivo:
+		return
+	var dps := 0.0
+	for sg in _sangrados:
+		dps += sg["dps"]
+		sg["t"] -= delta
+	_sangrados = _sangrados.filter(func(sg): return sg["t"] > 0.0)
+	vida -= dps * delta
+	_t_tic += delta
+	if _t_tic >= 1.0:
+		_t_tic = 0.0
+		Efectos.numero(str(roundi(dps)), global_position + Vector3.UP * (alto_golpe + 0.3), Color(0.85, 0.2, 0.2))
+	herida.emit(self)
+	if vida <= 0.0:
+		_morir(Vector3.ZERO)
+
+
+func _soltar_botin() -> void:
+	for par in _d.get("botin", []):
+		if randf() < float(par[1]):
+			var b := Botin.crear(String(par[0]), 1)
+			get_parent().add_child(b)
+			b.global_position = global_position + Vector3(randf_range(-0.6, 0.6), 0.4, randf_range(-0.6, 0.6))
+
+
 func _morir(empuje: Vector3) -> void:
 	vivo = false
 	vida = 0.0
 	velocity = empuje * 1.5 + Vector3.UP * 2.0
 	_cambiar(Estado.MUERTA)
 	collision_layer = 0
+	_soltar_botin()
 	Efectos.sonido("muerte_enjambre", global_position)
 	Efectos.efecto("muerte_enjambre", global_position + Vector3.UP * 0.5)
 	murio.emit(self)
@@ -320,6 +393,7 @@ func _lejos_de_casa() -> bool:
 
 
 func _caminar_hacia(dir: Vector3, vel: float, delta: float) -> void:
+	vel *= 1.0 - _lento
 	velocity.x = move_toward(velocity.x, dir.x * vel, 20.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vel, 20.0 * delta)
 	_mirar(dir, delta, float(_d.get("giro", 8.0)))

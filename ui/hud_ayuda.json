@@ -1,0 +1,19 @@
+{
+	"tipo": "vertical",
+	"capa": "hud",
+	"posicion": "arriba_izq",
+	"margen": 20,
+	"hijos": [
+		{
+			"tipo": "texto",
+			"estilo": "tenue",
+			"tam": 13,
+			"ajustar": true,
+			"tamano": [
+				300,
+				0
+			],
+			"texto": "WASD mover · Shift correr · Espacio saltar · Ctrl/C esquivar\nClic izq atacar (mantener = pesado) · Clic der bloquear · Q fijar\n1-4 habilidades · E recoger · I mochila · Esc soltar ratón"
+		}
+	]
+}

@@ -8,7 +8,7 @@ var jugador: Jugador
 
 
 func _ok(cond: bool, texto: String) -> void:
-	print(("  OK   " if cond else "  FALLA ") + texto)
+	printerr(("  OK   " if cond else "  FALLA ") + texto)
 	if not cond:
 		fallos += 1
 
@@ -49,6 +49,9 @@ func _correr() -> void:
 	add_child(escena)
 	await _esperar(20)
 	jugador = escena.get_node("Jugador")
+	# clase fija y sin la ventana de elegir clase
+	(escena.get_node("Jugador") as Jugador).elegir_clase("soldado")
+	UIBuilder.cerrar_todo()
 	# aparta las guaridas de prueba para que no estorben
 	for g in get_tree().get_nodes_in_group("guaridas_prueba"):
 		for c in (g as Guarida).vivas:
@@ -59,13 +62,14 @@ func _correr() -> void:
 
 	# --- ataque ligero y combo
 	var n := _nidal_enfrente(1.6)
+	n.vida_max = 500.0      # aguanta toda la prueba
+	n.vida = 500.0
 	await _esperar(2)
 	var v0 := n.vida
 	await _tocar("atacar")
 	await _segundos(0.4)
 	_ok(n.vida < v0, "el ataque ligero hace daño (%.0f → %.0f)" % [v0, n.vida])
 	var d1 := v0 - n.vida
-	var e_antes := jugador.estamina
 	_ok(jugador.estamina < jugador.estamina_max, "atacar gasta estamina")
 	# 2º y 3º golpe del combo, encadenados
 	var v1 := n.vida

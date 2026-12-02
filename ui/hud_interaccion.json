@@ -1,0 +1,10 @@
+{
+	"tipo": "vertical",
+	"capa": "hud",
+	"posicion": "centro",
+	"visible": "@interaccion.visible",
+	"hijos": [
+		{"tipo": "espacio", "tamano": [0, 140]},
+		{"tipo": "texto", "texto": "{interaccion.texto}", "tam": 18, "alinear": "centro"}
+	]
+}

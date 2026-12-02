@@ -21,11 +21,15 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - Controles en `datos/controles.cfg` (autoload `Controles`), no en el Mapa de entrada.
 - Capas de física: 1 mundo, 2 jugador, 3 criaturas. El combate usa `Golpe.aplicar_en_area`
   y `recibir_golpe(golpe) -> String` (ver `combate/golpe.gd`).
+- Personaje: `Ficha` (clase, inventario, equipo y cifras) dentro del `Jugador`; las habilidades
+  de Karth se ejecutan con `Habilidades3D` (casillas → metros con `datos/progresion.cfg`).
+- Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
 - Sonidos y efectos con el autoload `Efectos` (SfxBanco + FxBanco del kit, datos de Karth).
 - Terreno propio (`mundo/terreno/terreno_karth.gd`), sin Terrain3D. El editor de terreno
   (pinceles, pintura, props) se construirá sobre él.
 
 ## Pruebas
-- `godot --headless res://pruebas/prueba_paso1.tscn` (movimiento) y
-  `godot --headless res://pruebas/prueba_paso2.tscn` (combate) — deben terminar en "TODO BIEN".
+- `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
+  3 (clases, habilidades, objetos, mochila, botín) — deben terminar en "TODO BIEN".
+  Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

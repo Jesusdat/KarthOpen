@@ -1,8 +1,7 @@
 extends Node3D
 ## Escena de prueba: terreno propio, props de PropForge, el jugador en tercera persona
-## y guaridas de Nidales para probar el combate. Abre el HUD (UIBuilder).
-
-const HUD := ["res://ui/hud.json", "res://ui/hud_objetivo.json", "res://ui/aviso.json"]
+## y guaridas de Nidales para probar el combate. El HUD, la clase y la mochila los
+## maneja el nodo Interfaz.
 
 @onready var terreno: TerrenoKarth = $Terreno
 @onready var jugador: Jugador = $Jugador
@@ -16,7 +15,3 @@ func _ready() -> void:
 	for g in get_tree().get_nodes_in_group("guaridas_prueba"):
 		var gu := g as Guarida
 		gu.global_position = Vector3(c.x + gu.position.x, c.y, c.z + gu.position.z)
-	UIBuilder.estado.fusionar("objetivo", {"visible": false})
-	UIBuilder.estado.fusionar("aviso", {"visible": false, "texto": ""})
-	for h in HUD:
-		UIBuilder.abrir(h)

@@ -1,9 +1,11 @@
 class_name Jugador
 extends CharacterBody3D
 ## Jugador en tercera persona: moverse, correr, saltar, esquivar y pelear cuerpo a cuerpo
-## (combo ligero, ataque pesado cargado, bloqueo y fijar objetivo), con vida y estamina.
-## Los números salen de datos/movimiento.cfg y datos/combate.cfg. Publica su estado en
-## UIBuilder (jugador.*, objetivo.*, aviso.*) para que el HUD se actualice solo.
+## (combo ligero, ataque pesado cargado, bloqueo y fijar objetivo), con vida, estamina,
+## energía y escudo. Su clase, inventario y equipo viven en `ficha` (Ficha); las
+## habilidades de la clase (teclas 1 a 4) en `habilidades` (Habilidades3D).
+## Los números salen de datos/movimiento.cfg, combate.cfg y progresion.cfg. Publica su
+## estado en UIBuilder (jugador.*, objetivo.*, aviso.*, habilidades.*, interaccion.*).
 
 signal esquivo
 signal aterrizo(velocidad_caida: float)
@@ -28,6 +30,11 @@ var corriendo := false
 var bloqueando := false
 var invulnerable := false        # ventana de la esquiva
 var fijado: Node3D               # enemigo fijado (o null)
+var energia := 50.0
+var energia_max := 50.0
+var escudo := 0.0                # absorbe daño antes que la vida
+var ficha := Ficha.new()
+var habilidades: Habilidades3D
 var radio_golpe := 0.35          # para Golpe.aplicar_en_area
 var alto_golpe := 1.8
 
@@ -59,6 +66,12 @@ var _inv_golpe := 0.0
 var _t_muerto := 0.0
 var _ultimo_golpeado: Node3D
 var _t_mostrar_objetivo := 0.0
+var _t_escudo := 0.0
+var _t_fuera_combate := 99.0
+var _mult_vel := 1.0
+var _carga_hab := -1             # habilidad que se está cargando (o -1)
+var _t_carga_hab := 0.0
+var _interactuable: Node3D
 
 @onready var modelo: Node3D = $Modelo
 var _anim: AnimationPlayer
@@ -85,7 +98,32 @@ func _ready() -> void:
 	vida_max = float(_c["jugador"].get("vida", 100.0))
 	vida = vida_max
 	_inicio = global_position
+	habilidades = Habilidades3D.new(self)
+	ficha.cambio.connect(_aplicar_ficha)
+	ficha.aviso.connect(func(t: String, c: Color) -> void: UIBuilder.notificar(t, {"color": c}))
 	_publicar()
+
+
+## Empieza con una clase (soldado, ingeniero, explorador...): vida, energía,
+## habilidades y equipo inicial salen de los datos.
+func elegir_clase(id_clase: String) -> void:
+	ficha.empezar(id_clase)
+	habilidades.poner(ficha.habilidades())
+	vida = vida_max
+	energia = energia_max
+
+
+## Recalcula las cifras cuando cambia el equipo o la clase (conserva la proporción de vida).
+func _aplicar_ficha() -> void:
+	var frac_vida := vida / maxf(vida_max, 1.0)
+	var frac_energia := energia / maxf(energia_max, 1.0)
+	vida_max = ficha.vida_max()
+	energia_max = ficha.energia_max()
+	vida = clampf(vida_max * frac_vida, 1.0 if vivo else 0.0, vida_max)
+	energia = clampf(energia_max * frac_energia, 0.0, energia_max)
+	_mult_vel = ficha.mult_velocidad()
+	if habilidades.ids.is_empty() and ficha.clase != "":
+		habilidades.poner(ficha.habilidades())
 
 
 ## Coloca al jugador y recuerda ese punto como inicio (para cuando cae o muere).
@@ -107,21 +145,32 @@ func _physics_process(delta: float) -> void:
 
 	_timers(delta)
 	_revisar_fijado()
-	if estado != Estado.MUERTO and Input.is_action_just_pressed("fijar"):
-		alternar_fijar()
+	habilidades.avanzar(delta)
+	var en_juego := _controles_activos()
+	if not en_juego:
+		dir = Vector3.ZERO
+	if en_juego and estado != Estado.MUERTO:
+		if Input.is_action_just_pressed("fijar"):
+			alternar_fijar()
+		_entrada_habilidades(delta)
+		_buscar_interactuable()
+		if _interactuable and Input.is_action_just_pressed("interactuar"):
+			_interactuable.interactuar(self)
 
-	bloqueando = estado == Estado.NORMAL and Input.is_action_pressed("bloquear") and is_on_floor()
+	bloqueando = en_juego and estado == Estado.NORMAL and Input.is_action_pressed("bloquear") and is_on_floor()
 
 	match estado:
 		Estado.NORMAL:
 			_mover(dir, delta)
-			_entrada_ataque(delta)
-			if estado == Estado.NORMAL and Input.is_action_just_pressed("esquivar"):
-				_intentar_esquiva(dir)
+			if en_juego:
+				_entrada_ataque(delta)
+				if estado == Estado.NORMAL and Input.is_action_just_pressed("esquivar"):
+					_intentar_esquiva(dir)
 		Estado.ESQUIVANDO:
 			_esquivando(delta)
 		Estado.ATACANDO:
-			_entrada_ataque(delta)
+			if en_juego:
+				_entrada_ataque(delta)
 			_atacando(delta, dir)
 		Estado.ATURDIDO:
 			_frenar(delta, 12.0)
@@ -162,7 +211,7 @@ func _mover(dir: Vector3, delta: float) -> void:
 		quiere_correr = false
 	corriendo = quiere_correr and not _agotado and estamina > 0.0
 
-	var vel_max := float(_m.get("velocidad_correr" if corriendo else "velocidad_caminar", 4.0))
+	var vel_max := float(_m.get("velocidad_correr" if corriendo else "velocidad_caminar", 4.0)) * _mult_vel
 	if bloqueando:
 		vel_max *= float(_c["bloqueo"].get("velocidad", 0.45))
 	var objetivo := dir * vel_max
@@ -350,7 +399,7 @@ func _golpear(a: Dictionary) -> void:
 	var mult := float(combos[int(_ataque["combo"]) % combos.size()]) if not combos.is_empty() else 1.0
 	var fuerte: bool = _ataque["tipo"] == "pesado"
 	var golpe := {
-		"dano": float(a.get("dano", 10.0)) * mult,
+		"dano": (float(a.get("dano", 10.0)) + ficha.dano_extra()) * mult,
 		"aturdir": float(a.get("aturdir", 10.0)) * mult,
 		"empuje": float(a.get("empuje", 1.5)),
 		"origen": self, "fuerte": fuerte,
@@ -364,7 +413,8 @@ func _golpear(a: Dictionary) -> void:
 		var punto: Vector3 = r["punto"]
 		Efectos.sonido("impacto_fuerte" if fuerte else "golpe_colonos", punto)
 		Efectos.efecto("golpe_colonos", punto)
-		Efectos.numero(str(roundi(golpe["dano"])), punto + Vector3.UP * 0.5,
+		_t_fuera_combate = 0.0
+		Efectos.numero(str(roundi(r["dano"])), punto + Vector3.UP * 0.5,
 				Color(1, 0.75, 0.3) if fuerte else Color.WHITE, fuerte)
 		Efectos.pausa_golpe(float(sens.get("pausa_pesado" if fuerte else "pausa_golpe", 0.05)))
 		Efectos.sacudir.emit(float(sens.get("sacudida", 0.18)) * (1.6 if fuerte else 1.0))
@@ -420,6 +470,11 @@ func recibir_golpe(golpe: Dictionary) -> String:
 
 
 func _aplicar_dano(dano: float) -> void:
+	_t_fuera_combate = 0.0
+	if escudo > 0.0:
+		var absorbe := minf(escudo, dano)
+		escudo -= absorbe
+		dano -= absorbe
 	vida = maxf(vida - dano, 0.0)
 	if vida <= 0.0 and vivo:
 		_morir()
@@ -462,6 +517,7 @@ func revivir() -> void:
 	vivo = true
 	vida = vida_max
 	estamina = estamina_max
+	energia = energia_max
 	estado = Estado.NORMAL
 	_inv_golpe = 1.5
 	modelo.rotation.x = 0.0
@@ -542,6 +598,15 @@ func _timers(delta: float) -> void:
 	_inv_golpe = maxf(_inv_golpe - delta, 0.0)
 	_t_desde_ataque += delta
 	_t_mostrar_objetivo = maxf(_t_mostrar_objetivo - delta, 0.0)
+	_t_fuera_combate += delta
+	if _t_escudo > 0.0:
+		_t_escudo -= delta
+		if _t_escudo <= 0.0:
+			escudo = 0.0
+	if vivo:
+		energia = minf(energia + ficha.regen_energia() * delta, energia_max)
+		if _t_fuera_combate > float(DatosCfg.valor("res://datos/progresion.cfg", "jugador", "fuera_de_combate", 5.0)):
+			vida = minf(vida + ficha.regen_vida() * delta, vida_max)
 
 
 func _estamina(delta: float) -> void:
@@ -585,6 +650,28 @@ func _publicar() -> void:
 	UIBuilder.estado.fusionar("jugador", {
 		"vida": roundi(vida), "vida_max": roundi(vida_max),
 		"estamina": roundi(estamina), "estamina_max": roundi(estamina_max),
+		"energia": roundi(energia), "energia_max": roundi(energia_max),
+		"escudo": roundi(escudo), "con_escudo": escudo > 0.5,
+		"clase": ficha.nombre_clase() if ficha.clase != "" else "",
+	})
+	var lista := []
+	for i in habilidades.ids.size():
+		var id := habilidades.ids[i]
+		var h := habilidades.datos(id)
+		var rec: float = habilidades.recargas.get(id, 0.0)
+		var cd := maxf(float(h.get("cooldown", 1.0)), 0.01)
+		var sin_energia := energia < float(h.get("cost", 0))
+		lista.append({
+			"tecla": str(i + 1), "nombre": habilidades.nombre(i),
+			"listo": roundi((1.0 - rec / cd) * 100.0),
+			"estado": ("%.1f s" % rec) if rec > 0.0 else ("sin energía" if sin_energia else "lista"),
+			"costo": "%d energía" % int(h.get("cost", 0)),
+			"cargando": _carga_hab == i,
+		})
+	UIBuilder.estado.fusionar("habilidades", {"lista": lista})
+	UIBuilder.estado.fusionar("interaccion", {
+		"visible": _interactuable != null and is_instance_valid(_interactuable),
+		"texto": _interactuable.texto_interaccion() if _interactuable and is_instance_valid(_interactuable) else "",
 	})
 	var obj: Node3D = fijado
 	if obj == null and _t_mostrar_objetivo > 0.0 and is_instance_valid(_ultimo_golpeado):
@@ -596,3 +683,121 @@ func _publicar() -> void:
 		})
 	else:
 		UIBuilder.estado.fusionar("objetivo", {"visible": false})
+
+
+# ================================================================ habilidades, objetos e interacción
+
+## Teclas 1 a 4. Las habilidades con "carga" se lanzan al soltar la tecla.
+func _entrada_habilidades(delta: float) -> void:
+	if estado in [Estado.ATURDIDO, Estado.ESQUIVANDO]:
+		_carga_hab = -1
+		return
+	for i in habilidades.ids.size():
+		var accion := "habilidad_%d" % (i + 1)
+		if not InputMap.has_action(accion):
+			continue
+		if Input.is_action_just_pressed(accion):
+			if habilidades.tiene_carga(i):
+				if habilidades.impedimento(i) == "":
+					_carga_hab = i
+					_t_carga_hab = 0.0
+				else:
+					habilidades.usar(i)          # solo para mostrar por qué no
+			else:
+				usar_habilidad(i)
+	if _carga_hab >= 0:
+		_t_carga_hab += delta
+		if not Input.is_action_pressed("habilidad_%d" % (_carga_hab + 1)):
+			usar_habilidad(_carga_hab, _t_carga_hab)
+			_carga_hab = -1
+
+
+func usar_habilidad(i: int, carga := 0.0) -> Dictionary:
+	if not vivo or estado in [Estado.ATURDIDO, Estado.MUERTO]:
+		return {"ok": false, "motivo": "estado"}
+	var r := habilidades.usar(i, carga)
+	if r.get("ok", false):
+		_t_fuera_combate = 0.0
+		if _anim and _anim.has_animation("apuntar"):
+			_anim.play("apuntar", 0.05)
+	return r
+
+
+## Usa un consumible de la mochila ("heal" cura, "energy" recarga energía).
+func usar_objeto(item: String) -> bool:
+	var d := Objetos.datos(item)
+	var uso := String(d.get("use", ""))
+	if uso == "" or ficha.cantidad(item) <= 0 or not vivo:
+		return false
+	var maximo := vida_max if uso == "heal" else energia_max
+	var valor := maxf(float(d.get("amount", 0)), maximo * float(d.get("pct", 0)) / 100.0)
+	match uso:
+		"heal":
+			curar(valor)
+		"energy":
+			energia = minf(energia + valor, energia_max)
+			Efectos.numero("+%d energía" % roundi(valor), global_position + Vector3.UP * 2.0, Color(0.45, 0.7, 1.0))
+		_:
+			return false
+	ficha.quitar(item, 1)
+	Efectos.sonido("usar_objeto", global_position)
+	return true
+
+
+func curar(cantidad: float) -> void:
+	if not vivo or cantidad <= 0.0:
+		return
+	var antes := vida
+	vida = minf(vida + cantidad, vida_max)
+	if vida - antes >= 1.0:
+		Efectos.numero("+%d" % roundi(vida - antes), global_position + Vector3.UP * 2.0, Color(0.4, 1.0, 0.5))
+
+
+func dar_escudo(cantidad: float, duracion: float) -> void:
+	escudo = maxf(escudo, cantidad)
+	_t_escudo = maxf(duracion, 0.1)
+	Efectos.numero("Escudo %d" % roundi(cantidad), global_position + Vector3.UP * 2.0, Color(0.55, 0.85, 1.0))
+
+
+## Gira al modelo de golpe hacia una dirección (al lanzar habilidades).
+func mirar_hacia(dir: Vector3) -> void:
+	if Vector2(dir.x, dir.z).length() > 0.01:
+		modelo.rotation.y = atan2(-dir.x, -dir.z)
+
+
+## Salto de habilidad: te deja junto al objetivo (sin pasar de `max_dist`).
+func saltar_junto_a(objetivo: Node3D, max_dist: float) -> void:
+	var hacia := objetivo.global_position - global_position
+	hacia.y = 0
+	var dist := hacia.length()
+	if dist < 1.5:
+		return
+	var paso := minf(dist - 1.3, max_dist)
+	var destino := global_position + hacia.normalized() * paso
+	var terreno := get_tree().get_first_node_in_group("terreno") as TerrenoKarth
+	if terreno:
+		destino.y = terreno.altura_en(destino.x, destino.z) + 0.1
+	Efectos.efecto("esquive_colonos", global_position + Vector3.UP * 0.5)
+	global_position = destino
+	velocity = Vector3.ZERO
+
+
+func _buscar_interactuable() -> void:
+	var mejor: Node3D = null
+	var mejor_d := 2.2
+	for n in get_tree().get_nodes_in_group("interactuables"):
+		var o := n as Node3D
+		if o == null or not is_instance_valid(o):
+			continue
+		var d := global_position.distance_to(o.global_position)
+		if d < mejor_d:
+			mejor_d = d
+			mejor = o
+	_interactuable = mejor
+
+
+## Con una ventana abierta (mochila, elegir clase) el ratón está libre y no se pelea.
+func _controles_activos() -> bool:
+	if UIBuilder.hay_ventanas() or UIBuilder.hay_modal():
+		return false
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"

@@ -31,6 +31,9 @@ func _correr() -> void:
 	var terreno: TerrenoKarth = escena.get_node("Terreno")
 	var jugador: Jugador = escena.get_node("Jugador")
 	var props: Node3D = escena.get_node("Props")
+	# clase fija y sin la ventana de elegir clase
+	(escena.get_node("Jugador") as Jugador).elegir_clase("soldado")
+	UIBuilder.cerrar_todo()
 	# sin criaturas: esta prueba es solo de movimiento
 	for g in get_tree().get_nodes_in_group("guaridas_prueba"):
 		for c in (g as Guarida).vivas:

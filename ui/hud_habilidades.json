@@ -1,0 +1,17 @@
+{
+	"tipo": "horizontal",
+	"capa": "hud",
+	"posicion": "abajo",
+	"margen": 22,
+	"separacion": 8,
+	"repetir": "@habilidades.lista",
+	"como": "h",
+	"elemento": {
+		"tipo": "panel", "tamano": [150, 0], "tooltip": "{h.costo}",
+		"hijos": [
+			{"tipo": "texto", "texto": "[{h.tecla}] {h.nombre}", "tam": 13, "ajustar": true},
+			{"tipo": "barra", "tamano": [130, 6], "valor": "@h.listo", "max": 100, "color": "#3d8bd8"},
+			{"tipo": "texto", "texto": "{h.estado}", "estilo": "tenue", "tam": 11}
+		]
+	}
+}
