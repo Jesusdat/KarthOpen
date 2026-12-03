@@ -48,7 +48,7 @@ func _ready() -> void:
 			if not _materiales.has(nombre):
 				_materiales[nombre] = base.duplicate()
 			m.set_surface_override_material(s, _materiales[nombre])
-	for nombre_anim in ["quieto", "caminar", "apuntar"]:
+	for nombre_anim in ["quieto", "caminar", "apuntar", "correr", "saltar"]:
 		var ap := animacion()
 		if ap and ap.has_animation(nombre_anim):
 			ap.get_animation(nombre_anim).loop_mode = Animation.LOOP_LINEAR

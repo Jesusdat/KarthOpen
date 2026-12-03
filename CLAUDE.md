@@ -25,7 +25,8 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   de Karth se ejecutan con `Habilidades3D` (casillas → metros con `datos/progresion.cfg`).
 - Cuerpo humano: el de MPFB2 (`modelos/humano/humano.glb`), hecho con
   `herramientas/blender/mpfb/exportar_humano.py` (formas en `formas_humano.json`). En Godot,
-  `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
+  Animaciones (en el exportador, `animaciones()`): quieto, caminar, correr, esquivar,
+  recibir, golpe, golpe_pesado, apuntar, saltar y morir. `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
   catálogo `datos/apariencia.cfg`). El creador es `ui/creador_personaje.gd`; la receta va en
   `Ficha.apariencia` y se guarda con la partida. Los NPC "humano" usan una receta al azar fija.
 - Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
@@ -54,7 +55,7 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
-  personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes) y 9 (bando de la Progenie en La Colmena) — deben terminar
+  personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena) y 10 (animaciones del humano) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

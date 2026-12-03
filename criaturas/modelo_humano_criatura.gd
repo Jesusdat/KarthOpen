@@ -4,7 +4,7 @@ extends Node3D
 ## con una apariencia al azar, con la misma forma de usarse que ModeloPiezas
 ## (reproducir, congelar, destellar). "atacar" usa la animación "golpe".
 
-const NOMBRES := {"atacar": "golpe", "caminar": "caminar", "quieto": "quieto"}
+const NOMBRES := {"atacar": "golpe", "caminar": "caminar", "quieto": "quieto", "morir": "morir", "recibir": "recibir"}
 
 var cuerpo: CuerpoHumano
 var _anim: AnimationPlayer
@@ -29,6 +29,9 @@ func reproducir(nombre: String, velocidad := 1.0, reiniciar := false) -> void:
 	if _anim == null:
 		return
 	var a := String(NOMBRES.get(nombre, nombre))
+	if a == "caminar" and velocidad >= 1.2 and _anim.has_animation("correr"):
+		a = "correr"                 # persiguiendo: corre
+		velocidad *= 0.75
 	if not _anim.has_animation(a):
 		return
 	_anim.speed_scale = maxf(velocidad, 0.01)
@@ -51,6 +54,11 @@ func congelar(nombre: String, t: float) -> void:
 		_anim.play(a)
 	_anim.pause()
 	_anim.seek(_anim.get_animation(a).length * clampf(t, 0.0, 1.0) * 0.45, true)
+
+
+## ¿Tiene esta animación? (para que la criatura elija cómo morir)
+func tiene(nombre: String) -> bool:
+	return _anim != null and _anim.has_animation(String(NOMBRES.get(nombre, nombre)))
 
 
 func destellar(segundos := 0.1) -> void:

@@ -459,7 +459,13 @@ func _morir(empuje: Vector3) -> void:
 	murio.emit(self)
 	if invocador == null:
 		Partida.registrar_baja(self)
-	if _modelo:
+	if _modelo is ModeloHumanoCriatura and _modelo.tiene("morir"):
+		_modelo.reproducir("morir", 1.0, true)      # los humanos caen de espaldas
+		var t := create_tween()
+		t.tween_interval(2.2)
+		t.tween_property(_modelo, "position:y", -0.6, 0.8).set_ease(Tween.EASE_IN)
+		t.tween_callback(queue_free)
+	elif _modelo:
 		_modelo.reproducir("quieto", 0.0)
 		var t := create_tween()
 		t.tween_interval(0.6)

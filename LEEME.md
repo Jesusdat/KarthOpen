@@ -136,3 +136,4 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 7. ✅ Tablón de contratos y diario (J).
 8. ✅ Segunda región (Ruinas profundas) y viajes entre regiones.
 9. ✅ Bando de la Progenie: La Colmena y enemigos humanos.
+10. ✅ Animaciones del humano: correr, esquivar, recibir, golpe pesado, saltar y morir.

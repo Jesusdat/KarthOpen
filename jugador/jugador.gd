@@ -64,6 +64,7 @@ var _t_desde_ataque := 99.0
 var _t_aturdido := 0.0
 var _inv_golpe := 0.0
 var _t_muerto := 0.0
+var _t_aire := 0.0
 var _ultimo_golpeado: Node3D
 var _t_mostrar_objetivo := 0.0
 var _t_escudo := 0.0
@@ -89,7 +90,7 @@ func _ready() -> void:
 	var lista := modelo.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
 		_anim = lista[0]
-		for nombre in ["quieto", "caminar", "apuntar"]:
+		for nombre in ["quieto", "caminar", "apuntar", "correr", "saltar"]:
 			if _anim.has_animation(nombre):
 				_anim.get_animation(nombre).loop_mode = Animation.LOOP_LINEAR
 	_m = DatosCfg.seccion(DATOS, "jugador")
@@ -265,6 +266,7 @@ func _intentar_esquiva(dir: Vector3) -> bool:
 	estado = Estado.ESQUIVANDO
 	invulnerable = true
 	_ataque = {}
+	_una_vez("esquivar", _t_esquiva)
 	Efectos.sonido("esquive_colonos", global_position)
 	esquivo.emit()
 	return true
@@ -350,11 +352,12 @@ func _empezar_ataque(tipo: String) -> void:
 	_combo_pedido = false
 	estado = Estado.ATACANDO
 	corriendo = false
-	if _anim and _anim.has_animation("golpe"):
+	var anim_golpe := "golpe_pesado" if tipo == "pesado" and _anim and _anim.has_animation("golpe_pesado") else "golpe"
+	if _anim and _anim.has_animation(anim_golpe):
 		var total := float(datos.get("preparacion", 0.1)) + float(datos.get("activo", 0.1)) + float(datos.get("recuperacion", 0.3)) * 0.5
-		_anim.play("golpe", 0.05)
+		_anim.play(anim_golpe, 0.05)
 		_anim.seek(0.0, true)
-		_anim.speed_scale = _anim.get_animation("golpe").length / maxf(total, 0.05)
+		_anim.speed_scale = _anim.get_animation(anim_golpe).length / maxf(total, 0.05)
 
 
 func _atacando(delta: float, dir_entrada: Vector3) -> void:
@@ -499,6 +502,7 @@ func _aturdir(segundos: float) -> void:
 	_cargando = false
 	estado = Estado.ATURDIDO
 	_t_aturdido = segundos
+	_una_vez("recibir", maxf(segundos, 0.3))
 
 
 func _empujar(desde: Vector3, fuerza: float) -> void:
@@ -521,7 +525,10 @@ func _morir() -> void:
 	Efectos.sonido("muerte_colonos", global_position)
 	Efectos.efecto("muerte_colonos", global_position + Vector3.UP * 0.8)
 	UIBuilder.estado.fusionar("aviso", {"visible": true, "texto": "Has caído"})
-	modelo.rotation.x = deg_to_rad(-80.0)
+	if _anim and _anim.has_animation("morir"):
+		_una_vez("morir", 1.2)
+	else:
+		modelo.rotation.x = deg_to_rad(-80.0)
 	murio.emit()
 
 
@@ -645,17 +652,36 @@ func _gastar(cantidad: float) -> void:
 # ================================================================ animación y HUD
 
 func _animar() -> void:
-	if _anim == null or estado == Estado.ATACANDO:
+	if _anim == null or estado in [Estado.ATACANDO, Estado.MUERTO]:
 		return
+	if estado in [Estado.ESQUIVANDO, Estado.ATURDIDO] and _anim.current_animation in ["esquivar", "recibir"]:
+		return                              # se termina la animación de una vez
+	_t_aire = _t_aire + get_physics_process_delta_time() if not is_on_floor() else 0.0
 	var horizontal := Vector2(velocity.x, velocity.z).length()
 	var nombre := "quieto"
-	if bloqueando and _anim.has_animation("apuntar"):
+	var vel := 1.0
+	if _t_aire > 0.15 and _anim.has_animation("saltar"):
+		nombre = "saltar"
+	elif bloqueando and _anim.has_animation("apuntar"):
 		nombre = "apuntar"
+	elif corriendo and horizontal > 0.3 and _anim.has_animation("correr"):
+		nombre = "correr"
+		vel = clampf(horizontal / float(_m.get("velocidad_animacion_correr", 8.0)), 0.7, 1.8)
 	elif horizontal > 0.3 or estado == Estado.ESQUIVANDO:
 		nombre = "caminar"
+		vel = clampf(horizontal / float(_m.get("velocidad_animacion", 4.0)), 0.6, 2.6)
 	if _anim.has_animation(nombre) and _anim.current_animation != nombre:
 		_anim.play(nombre, 0.15)
-	_anim.speed_scale = clampf(horizontal / float(_m.get("velocidad_animacion", 4.0)), 0.6, 2.6) if nombre == "caminar" else 1.0
+	_anim.speed_scale = vel
+
+
+## Pone una animación que se ve una sola vez y dura "segundos" (esquivar, recibir, morir).
+func _una_vez(nombre: String, segundos: float) -> void:
+	if _anim == null or not _anim.has_animation(nombre):
+		return
+	_anim.play(nombre, 0.06)
+	_anim.seek(0.0, true)
+	_anim.speed_scale = _anim.get_animation(nombre).length / maxf(segundos, 0.05)
 
 
 func _publicar() -> void:

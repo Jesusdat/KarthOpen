@@ -251,7 +251,14 @@ def poses(rig, accion, cuadros):
     rig.animation_data.action = act
     for pb in rig.pose.bones:
         pb.rotation_mode = "QUATERNION"
+    pelvis = rig.pose.bones.get("pelvis")
+    mueve_pelvis = pelvis is not None       # siempre con clave, para que ninguna animación herede la altura de otra
     for cuadro, totales in cuadros:
+        if mueve_pelvis:
+            # "_bajar": cuánto baja la cadera (m), en el espacio de reposo de la pelvis
+            m = pelvis.bone.matrix_local.to_3x3()
+            pelvis.location = m.inverted() @ Vector((0.0, 0.0, -float(totales.get("_bajar", 0.0))))
+            pelvis.keyframe_insert("location", frame=cuadro)
         hechos = {}
 
         def total(bone):
@@ -347,6 +354,95 @@ def animaciones(rig):
     t["lowerarm_r"] = _rot(Z, 40) @ _rot(X, -125) @ _rot(Y, -BAJA)
     t["spine_02"] = _rot(X, -6)
     acciones.append(poses(rig, "apuntar", [(1, t), (31, t)]))
+    # ---------------------------------------------------------------- más animaciones
+    def piernas(t, muslo_l, rodilla_l, muslo_r, rodilla_r, pie=0.25):
+        for lado, muslo, rodilla in (("l", muslo_l, rodilla_l), ("r", muslo_r, rodilla_r)):
+            t["thigh_" + lado] = _rot(X, muslo)
+            t["calf_" + lado] = _rot(X, muslo + rodilla)
+            t["foot_" + lado] = _rot(X, (muslo + rodilla) * pie)
+        return t
+
+    def brazos(t, ade_l, codo_l, ade_r, codo_r, abre=BAJA):
+        """ade: brazo hacia adelante (negativo); codo: cuánto se dobla el antebrazo (negativo)."""
+        t.update(brazos_abajo(abre, -abre, _rot(X, ade_l), _rot(X, ade_r)))
+        t["lowerarm_l"] = _rot(X, ade_l + codo_l) @ _rot(Y, abre)
+        t["lowerarm_r"] = _rot(X, ade_r + codo_r) @ _rot(Y, -abre)
+        return t
+
+    # correr: ciclo en 0.67 s, inclinado hacia adelante
+    cuadros = []
+    for k in range(9):
+        fase = k / 8.0
+        s = math.sin(2 * math.pi * fase)
+        c = math.cos(2 * math.pi * fase)
+        t = {}
+        for lado, signo in (("l", 1.0), ("r", -1.0)):
+            muslo = -42.0 * s * signo
+            rodilla = 18.0 + 85.0 * max(0.0, c * signo)
+            t["thigh_" + lado] = _rot(X, muslo)
+            t["calf_" + lado] = _rot(X, muslo + rodilla)
+            t["foot_" + lado] = _rot(X, (muslo + rodilla) * 0.3)
+        brazos(t, 38.0 * s, -75.0, -38.0 * s, -75.0, BAJA - 6)
+        t["spine_02"] = _rot(X, 12.0) @ _rot(Z, 6.0 * s)
+        t["_bajar"] = 0.04 + 0.03 * abs(c)
+        cuadros.append((1 + k * 20 / 8.0, t))
+    acciones.append(poses(rig, "correr", cuadros))
+
+    # esquivar: agacharse y lanzarse (0.45 s)
+    reposo = brazos_abajo(BAJA, -BAJA)
+    agachado = piernas({}, -62, 105, -50, 95, 0.3)
+    brazos(agachado, -45, -80, -35, -80, BAJA + 8)
+    agachado["spine_02"] = _rot(X, 38)
+    agachado["_bajar"] = 0.30
+    estirado = piernas({}, -20, 30, 25, 40, 0.3)
+    brazos(estirado, -20, -60, 20, -60, BAJA + 12)
+    estirado["spine_02"] = _rot(X, 22)
+    estirado["_bajar"] = 0.12
+    acciones.append(poses(rig, "esquivar", [(1, dict(reposo)), (5, agachado), (10, estirado), (14, dict(reposo))]))
+
+    # recibir: el golpe empuja el torso hacia atrás (0.4 s)
+    golpeado = piernas({}, -15, 25, 8, 15)
+    brazos(golpeado, -25, -40, -15, -50, BAJA + 18)
+    golpeado["spine_02"] = _rot(X, -16) @ _rot(Z, 6)
+    golpeado["head"] = _rot(X, -22)
+    golpeado["_bajar"] = 0.05
+    acciones.append(poses(rig, "recibir", [(1, dict(reposo)), (4, golpeado), (12, dict(reposo))]))
+
+    # golpe_pesado: con las dos manos desde arriba (1 s)
+    arriba = brazos({}, -165, -35, -165, -35, 12)
+    arriba["spine_02"] = _rot(X, -12)
+    piernas(arriba, -10, 15, 12, 10)
+    abajo = brazos({}, -40, -15, -40, -15, 10)
+    abajo["spine_02"] = _rot(X, 32)
+    piernas(abajo, -45, 60, 20, 25)
+    abajo["_bajar"] = 0.12
+    acciones.append(poses(rig, "golpe_pesado", [(1, dict(reposo)), (11, arriba), (16, abajo), (22, abajo), (30, dict(reposo))]))
+
+    # saltar: piernas recogidas en el aire
+    aire = piernas({}, -45, 75, -20, 55, 0.3)
+    brazos(aire, -40, -60, -20, -60, BAJA + 20)
+    aire["spine_02"] = _rot(X, 6)
+    acciones.append(poses(rig, "saltar", [(1, aire), (31, aire)]))
+
+    # morir: se doblan las rodillas y cae de espaldas (1.2 s)
+    flojo = piernas({}, -25, 50, -15, 40)
+    brazos(flojo, -20, -30, -10, -30, BAJA + 10)
+    flojo["spine_02"] = _rot(X, -10)
+    flojo["head"] = _rot(X, -30)
+    flojo["_bajar"] = 0.10
+
+    def tumbado(angulo):
+        r = _rot(X, angulo)
+        t = piernas({}, -10, 20, 5, 15)
+        brazos(t, -10, -20, 0, -10, BAJA + 30)
+        t["spine_02"] = _rot(X, -10)
+        t["head"] = _rot(X, -15)
+        t = {k: r @ v for k, v in t.items()}
+        t["Root"] = r
+        t["_bajar"] = 0.0
+        return t
+    acciones.append(poses(rig, "morir", [(1, dict(reposo)), (9, flojo), (22, tumbado(-60)), (30, tumbado(-88)), (36, tumbado(-88))]))
+
     rig.animation_data.action = None
     return acciones
 
