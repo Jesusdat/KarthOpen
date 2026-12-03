@@ -48,6 +48,8 @@ func _correr() -> void:
 			creador = c
 	_ok(creador != null, "elegir la clase abre el creador")
 	_ok(get_viewport().get_camera_3d() == creador._camara, "la cámara del creador mira al personaje")
+	await _esperar(3)
+	_ok(Interfaz.ventana_abierta(get_tree()) and not UIBuilder.hay_ventanas(), "el creador cuenta como ventana abierta (el ratón queda libre)")
 
 	# --- formas
 	creador.poner_forma("genero", 1.0)
@@ -85,7 +87,7 @@ func _correr() -> void:
 	jugador.aplicar_apariencia({})
 	_ok(absf(jugador.cuerpo.forma("genero")) < 0.01, "(otra apariencia)")
 	Partida.cargar()
-	_ok(jugador.ficha.apariencia.get("formas", {}).get("genero") == receta["formas"]["genero"], "cargar la partida devuelve la apariencia")
+	_ok(is_equal_approx(float(jugador.ficha.apariencia.get("formas", {}).get("genero", -9.0)), float(receta["formas"]["genero"])), "cargar la partida devuelve la apariencia")
 	_ok(absf(jugador.cuerpo.forma("genero") - float(receta["formas"]["genero"])) < 0.01, "y el cuerpo vuelve a verse igual")
 	Partida.borrar_guardado()
 

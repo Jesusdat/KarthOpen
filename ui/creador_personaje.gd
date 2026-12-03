@@ -35,6 +35,7 @@ static func abrir(padre: Node, j: Jugador, receta_inicial := {}) -> CreadorPerso
 
 func _ready() -> void:
 	layer = 50
+	add_to_group("ventana_juego")     # mientras esté abierto, el ratón queda libre
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	cuerpo = jugador.cuerpo
 	if cuerpo and not CuerpoHumano.catalogo(Partida.bando).is_empty():
@@ -66,6 +67,7 @@ func _process(delta: float) -> void:
 
 
 func cerrar() -> void:
+	remove_from_group("ventana_juego")
 	if _camara:
 		_camara.queue_free()
 		if _camara_antes and is_instance_valid(_camara_antes):

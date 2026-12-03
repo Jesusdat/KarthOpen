@@ -276,7 +276,11 @@ def poses(rig, accion, cuadros):
     return act
 
 
-def brazos_abajo(lado_l=40.0, lado_r=-40.0, extra_l=None, extra_r=None):
+# Cuántos grados bajan los brazos desde la pose de MPFB (más = más pegados al cuerpo).
+BAJA = 33.0
+
+
+def brazos_abajo(lado_l=BAJA, lado_r=-BAJA, extra_l=None, extra_r=None):
     Y = Vector((0, 1, 0))
     t = {"upperarm_l": _rot(Y, lado_l), "upperarm_r": _rot(Y, lado_r)}
     if extra_l is not None:
@@ -293,7 +297,7 @@ def animaciones(rig):
     # quieto: respira, brazos abajo (2 s)
     cuadros = []
     for f, resp in ((1, 0.0), (31, 1.0), (61, 0.0)):
-        t = brazos_abajo(42, -42)
+        t = brazos_abajo(BAJA, -BAJA)
         t["lowerarm_l"] = _rot(X, -8) @ t["upperarm_l"]
         t["lowerarm_r"] = _rot(X, -8) @ t["upperarm_r"]
         t["spine_02"] = _rot(X, -1.5 * resp)
@@ -316,31 +320,31 @@ def animaciones(rig):
             t["foot_" + lado] = _rot(X, (muslo + rodilla) * 0.25)
         brazo_l = 20.0 * s
         brazo_r = -20.0 * s
-        b = brazos_abajo(42, -42, _rot(X, brazo_l), _rot(X, brazo_r))
+        b = brazos_abajo(BAJA, -BAJA, _rot(X, brazo_l), _rot(X, brazo_r))
         t.update(b)
-        t["lowerarm_l"] = _rot(X, brazo_l - 22) @ _rot(Y, 42)
-        t["lowerarm_r"] = _rot(X, brazo_r - 22) @ _rot(Y, -42)
+        t["lowerarm_l"] = _rot(X, brazo_l - 22) @ _rot(Y, BAJA)
+        t["lowerarm_r"] = _rot(X, brazo_r - 22) @ _rot(Y, -BAJA)
         t["spine_02"] = _rot(Z, 4.0 * s)
         cuadros.append((1 + k * 30 / 8.0, t))
     acciones.append(poses(rig, "caminar", cuadros))
 
     # golpe: golpe con el brazo derecho (0.7 s)
-    reposo = brazos_abajo(42, -42)
+    reposo = brazos_abajo(BAJA, -BAJA)
     guardia_l = _rot(X, -45) @ _rot(Y, 30)
     cuadros = [
         (1, dict(reposo)),
-        (6, {**brazos_abajo(42, -42, _rot(X, -45), _rot(X, 35)), "lowerarm_l": _rot(X, -125) @ _rot(Y, 42),
-             "lowerarm_r": _rot(X, -10) @ _rot(Y, -42), "spine_02": _rot(Z, 18)}),
-        (11, {**brazos_abajo(42, -42, _rot(X, -45), _rot(X, -85)), "lowerarm_l": _rot(X, -125) @ _rot(Y, 42),
-              "lowerarm_r": _rot(X, -90) @ _rot(Y, -42), "spine_02": _rot(Z, -22)}),
+        (6, {**brazos_abajo(BAJA, -BAJA, _rot(X, -45), _rot(X, 35)), "lowerarm_l": _rot(X, -125) @ _rot(Y, BAJA),
+             "lowerarm_r": _rot(X, -10) @ _rot(Y, -BAJA), "spine_02": _rot(Z, 18)}),
+        (11, {**brazos_abajo(BAJA, -BAJA, _rot(X, -45), _rot(X, -85)), "lowerarm_l": _rot(X, -125) @ _rot(Y, BAJA),
+              "lowerarm_r": _rot(X, -90) @ _rot(Y, -BAJA), "spine_02": _rot(Z, -22)}),
         (21, dict(reposo)),
     ]
     acciones.append(poses(rig, "golpe", cuadros))
 
     # apuntar: guardia alta para bloquear (se repite)
-    t = brazos_abajo(42, -42, _rot(Z, -25) @ _rot(X, -55), _rot(Z, 25) @ _rot(X, -55))
-    t["lowerarm_l"] = _rot(Z, -40) @ _rot(X, -125) @ _rot(Y, 42)
-    t["lowerarm_r"] = _rot(Z, 40) @ _rot(X, -125) @ _rot(Y, -42)
+    t = brazos_abajo(BAJA, -BAJA, _rot(Z, -25) @ _rot(X, -55), _rot(Z, 25) @ _rot(X, -55))
+    t["lowerarm_l"] = _rot(Z, -40) @ _rot(X, -125) @ _rot(Y, BAJA)
+    t["lowerarm_r"] = _rot(Z, 40) @ _rot(X, -125) @ _rot(Y, -BAJA)
     t["spine_02"] = _rot(X, -6)
     acciones.append(poses(rig, "apuntar", [(1, t), (31, t)]))
     rig.animation_data.action = None

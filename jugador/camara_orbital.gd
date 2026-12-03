@@ -69,7 +69,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento.is_action_pressed("alejar"):
 		_zoom(0.5)
 	elif evento is InputEventMouseButton and evento.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		if not UIBuilder.raton_sobre_ui() and not UIBuilder.hay_ventanas() and not UIBuilder.hay_modal():
+		if not UIBuilder.raton_sobre_ui() and not Interfaz.ventana_abierta(get_tree()):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

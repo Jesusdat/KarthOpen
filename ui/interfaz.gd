@@ -79,7 +79,9 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	# si una ventana se cerró (X, Esc), el ratón vuelve al juego
-	var hay := UIBuilder.hay_ventanas() or UIBuilder.hay_modal()
+	var hay := Interfaz.ventana_abierta(get_tree())
+	if hay and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and get_tree().get_node_count_in_group("ventana_juego") > 0:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if not hay and _ventana_abierta_antes and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_ventana_abierta_antes = hay
@@ -287,8 +289,13 @@ func _publicar_partida() -> void:
 	})
 
 
+## ¿Hay alguna ventana (de UIBuilder o propia, como el creador) que necesite el ratón libre?
+static func ventana_abierta(arbol: SceneTree) -> bool:
+	return UIBuilder.hay_ventanas() or UIBuilder.hay_modal() or arbol.get_node_count_in_group("ventana_juego") > 0
+
+
 func _actualizar_raton() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if (UIBuilder.hay_ventanas() or UIBuilder.hay_modal()) else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Interfaz.ventana_abierta(get_tree()) else Input.MOUSE_MODE_CAPTURED
 
 
 func _tema() -> void:

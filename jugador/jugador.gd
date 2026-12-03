@@ -655,7 +655,7 @@ func _animar() -> void:
 		nombre = "caminar"
 	if _anim.has_animation(nombre) and _anim.current_animation != nombre:
 		_anim.play(nombre, 0.15)
-	_anim.speed_scale = clampf(horizontal / float(_m.get("velocidad_caminar", 4.0)), 0.6, 2.2) if nombre == "caminar" else 1.0
+	_anim.speed_scale = clampf(horizontal / float(_m.get("velocidad_animacion", 4.0)), 0.6, 2.6) if nombre == "caminar" else 1.0
 
 
 func _publicar() -> void:
