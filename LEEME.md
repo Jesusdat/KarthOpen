@@ -106,6 +106,9 @@ regiones que todavía no existen.
   sureste el campamento invasor (Milicianos, Francotiradores y el Capitán) y al noreste, en lo alto,
   la fortaleza del Silencio (Blindados y el **Comandante**). El arco del noroeste baja a las Ruinas
   profundas (y en las Ruinas hay otro arco de vuelta).
+- Arcos: la Colonia tiene uno al suroeste hacia La Colmena (que llega por el norte de la Colmena), y las
+  Ruinas uno al lado del de la Colonia hacia el Santuario. En la Colmena hay además Drones en la loma y
+  Granaderos en el fortín; en las Ruinas, el **Heraldo del Silencio** espera en el rincón noreste.
 
 ## Bandos
 - **Colonos**: empiezan en la Colonia; te habla Custodia y subes la Sincronía.
@@ -146,3 +149,5 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 9. ✅ Bando de la Progenie: La Colmena y enemigos humanos.
 10. ✅ Animaciones del humano: correr, esquivar, recibir, golpe pesado, saltar y morir.
 11. ✅ Bando de los Antiguos: El Santuario Velado, Excavadores, Ascuas, Vigías, Blindados y el Comandante.
+12. ✅ Mundo conectado: Colmena ↔ Colonia ↔ Ruinas ↔ Santuario; Drones y Granaderos en la Colmena y el
+    Heraldo del Silencio (jefe) en el rincón noreste de las Ruinas. Las 16 misiones de cada bando se pueden hacer.

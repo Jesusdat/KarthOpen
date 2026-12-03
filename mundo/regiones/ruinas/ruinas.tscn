@@ -148,6 +148,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352, 0, 168)
 script = ExtResource("9_npc")
 id = "nodo_ruinas"
 
+[node name="Heraldo" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, 0, 60)
+script = ExtResource("7_guarida")
+tipo = "heraldo"
+cantidad = 1
+radio = 1.0
+reaparicion = 240.0
+
 [node name="PortalColonia" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 478)
 script = ExtResource("10_portal")

@@ -173,6 +173,17 @@ texto = "Descender a las Ruinas profundas"
 [node name="desde_ruinas" type="Marker3D" parent="." groups=["entradas"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386, 0, 92)
 
+[node name="PortalColmena" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 470)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/colmena/colmena.tscn"
+entrada = "desde_colonia"
+texto = "Ir a La Colmena"
+color = Color(0.55, 0.95, 0.3, 1)
+
+[node name="desde_colmena" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 456)
+
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")
 jugador = NodePath("../Jugador")

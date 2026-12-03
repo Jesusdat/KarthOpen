@@ -133,6 +133,33 @@ cantidad = 1
 radio = 1.0
 reaparicion = 180.0
 
+[node name="DronesLoma" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 370, 0, 150)
+script = ExtResource("7_guarida")
+tipo = "dron"
+cantidad = 3
+radio = 12.0
+reaparicion = 30.0
+
+[node name="GranaderosFortin" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 270, 0, 405)
+script = ExtResource("7_guarida")
+tipo = "granadero"
+cantidad = 2
+radio = 10.0
+reaparicion = 35.0
+
+[node name="PortalColonia" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 60)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/colonia/colonia.tscn"
+entrada = "desde_colmena"
+texto = "Ir a la Colonia"
+color = Color(1, 0.75, 0.45, 1)
+
+[node name="desde_colonia" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 74)
+
 [node name="NPCs" type="Node3D" parent="."]
 
 [node name="SenorProle" type="Node3D" parent="NPCs"]

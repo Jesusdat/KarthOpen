@@ -48,14 +48,16 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - Regiones: cada una es una escena completa (`mundo/regiones/<region>/<region>.tscn`, script
   `Region`) con Terreno, Inicio, Jugador, Camara, Interfaz, guaridas, NPC, portales (`Portal`) y
   entradas (Marker3D del grupo "entradas"). Regiones: colonia (Colonos), ruinas, colmena (inicio de la
-  Progenie) y santuario (inicio de los Antiguos, con arco a las ruinas); `bandos.cfg` "region" dice dónde empieza cada bando, `Partida.nueva_en_region`). Viajar: `Partida.viajar(escena, entrada)` guarda todo
+  Progenie) y santuario (inicio de los Antiguos). Arcos: colmena ↔ colonia ↔ ruinas ↔ santuario
+  (la prueba 12 revisa que cada misión de cada bando tenga sus criaturas en alguna región alcanzable); `bandos.cfg` "region" dice dónde empieza cada bando, `Partida.nueva_en_region`). Viajar: `Partida.viajar(escena, entrada)` guarda todo
   en memoria y cambia de escena; el guardado recuerda la región ("escena").
 
 ## Pruebas
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
-  personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena), 10 (animaciones del humano) y 11 (bando de los Antiguos en el Santuario Velado) — deben terminar
+  personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena), 10 (animaciones del humano), 11 (bando de los Antiguos en el Santuario Velado) y
+  12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.
