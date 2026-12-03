@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
 [ext_resource type="Script" path="res://jugador/jugador.gd" id="4_jugador"]
 [ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
-[ext_resource type="PackedScene" path="res://modelos/colono.glb" id="6_colono"]
+[ext_resource type="Script" path="res://jugador/cuerpo_humano.gd" id="6_cuerpo"]
 [ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
 [ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
 [ext_resource type="Script" path="res://mundo/npc.gd" id="9_npc"]
@@ -73,8 +73,9 @@ shape = SubResource("capsula")
 
 [node name="Modelo" type="Node3D" parent="Jugador"]
 
-[node name="Colono" parent="Jugador/Modelo" instance=ExtResource("6_colono")]
+[node name="CuerpoHumano" type="Node3D" parent="Jugador/Modelo"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_cuerpo")
 
 [node name="Camara" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
 script = ExtResource("5_camara")

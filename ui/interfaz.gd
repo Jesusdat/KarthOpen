@@ -155,9 +155,19 @@ func mostrar_elegir_clase() -> void:
 			jugador.elegir_clase(String(d.get("id", "")))
 			Partida.usar_jugador(jugador)
 			v.cerrar()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			mostrar_voz("...¿Hay alguien ahí? La señal es débil. Busca al Intendente, colono. Y luego... búscame a mí."))
+			mostrar_creador())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Crear personaje (después de la clase): al aceptar empieza el juego.
+func mostrar_creador() -> CreadorPersonaje:
+	var c := CreadorPersonaje.abrir(self, jugador, jugador.ficha.apariencia)
+	c.aceptado.connect(func(receta: Dictionary) -> void:
+		jugador.aplicar_apariencia(receta)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		mostrar_voz("...¿Hay alguien ahí? La señal es débil. Busca al Intendente, colono. Y luego... búscame a mí."))
+	c.cancelado.connect(mostrar_elegir_clase)
+	return c
 
 
 # ================================================================ pausa

@@ -226,6 +226,7 @@ func cargar() -> bool:
 	var f: Ficha = jugador.ficha
 	f.desde_diccionario(d.get("ficha", {}))
 	jugador.habilidades.poner(f.habilidades())
+	jugador.aplicar_apariencia(f.apariencia)
 	_aplicar_ficha()
 	var j: Dictionary = d.get("jugador", {})
 	var pos: Array = j.get("pos", [])

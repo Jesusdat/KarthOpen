@@ -74,6 +74,7 @@ var _t_carga_hab := 0.0
 var _interactuable: Node3D
 
 @onready var modelo: Node3D = $Modelo
+var cuerpo: CuerpoHumano          # el humano de MPFB2 (si el modelo lo tiene)
 var _anim: AnimationPlayer
 
 
@@ -81,7 +82,10 @@ func _ready() -> void:
 	add_to_group("jugador")
 	collision_layer = 2          # capa 2: jugador
 	collision_mask = 1 | 4       # choca con el mundo y con las criaturas
-	# Animaciones del colono de Karth (quieto, caminar, golpe, apuntar)
+	var cuerpos := modelo.find_children("*", "", false, false).filter(func(n): return n is CuerpoHumano)
+	if not cuerpos.is_empty():
+		cuerpo = cuerpos[0]
+	# Animaciones del modelo (quieto, caminar, golpe, apuntar)
 	var lista := modelo.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
 		_anim = lista[0]
@@ -111,6 +115,13 @@ func elegir_clase(id_clase: String) -> void:
 	habilidades.poner(ficha.habilidades())
 	vida = vida_max
 	energia = energia_max
+
+
+## Viste al personaje con una receta del creador (y la guarda en la ficha).
+func aplicar_apariencia(receta: Dictionary) -> void:
+	ficha.apariencia = receta.duplicate(true)
+	if cuerpo:
+		cuerpo.aplicar(receta)
 
 
 ## Recalcula las cifras cuando cambia el equipo o la clase (conserva la proporción de vida).

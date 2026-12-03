@@ -65,6 +65,10 @@ func _correr() -> void:
 	UIBuilder.obtener(Interfaz.ELEGIR_CLASE).accion.emit("clase", {"id": "soldado"})
 	await _esperar(3)
 	_ok(jugador.ficha.clase == "soldado" and UIBuilder.obtener(Interfaz.ELEGIR_CLASE) == null, "elegir Soldado cierra la ventana")
+	for c in interfaz.get_children():
+		if c is CreadorPersonaje:
+			c.aceptar()
+	await _esperar(2)
 	_ok(jugador.habilidades.ids.size() == 4, "el Soldado tiene 4 habilidades")
 	_ok(jugador.vida_max == 140.0, "vida del Soldado: 100 + 40 (%.0f)" % jugador.vida_max)
 	_ok(jugador.ficha.equipo["arma"] == "Pistola de pulsos", "empieza con la Pistola de pulsos")

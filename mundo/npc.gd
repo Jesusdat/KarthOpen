@@ -21,8 +21,23 @@ func _ready() -> void:
 	datos = DatosCfg.seccion(DATOS, id)
 	nombre = String(datos.get("nombre", id.capitalize()))
 	rol = String(datos.get("rol", id))
-	if String(datos.get("modelo", "colono")) == "nodo":
+	var tipo_modelo := String(datos.get("modelo", "humano"))
+	if tipo_modelo == "nodo":
 		_modelo = _crear_nodo()
+	elif tipo_modelo == "humano":
+		# Un humano de MPFB2 con una apariencia al azar fija para este NPC (siempre la misma)
+		var cat := CuerpoHumano.catalogo()
+		var azar := RandomNumberGenerator.new()
+		azar.seed = hash(id)
+		var receta := RecetaApariencia.aleatoria(cat, datos.get("apariencia", {}), 0.5, azar)
+		for k in datos.get("apariencia", {}).get("formas", {}):
+			receta["formas"][k] = datos["apariencia"]["formas"][k]
+		_modelo = CuerpoHumano.crear(receta)
+		_modelo.rotation.y = PI
+		_modelo.ready.connect(func() -> void:
+			var ap := (_modelo as CuerpoHumano).animacion()
+			if ap and ap.has_animation("quieto"):
+				ap.play("quieto"), CONNECT_ONE_SHOT)
 	else:
 		_modelo = COLONO.instantiate()
 		_modelo.rotation.y = PI

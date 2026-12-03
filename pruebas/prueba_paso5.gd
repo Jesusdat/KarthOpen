@@ -74,6 +74,13 @@ func _correr() -> void:
 	await _esperar(2)
 	UIBuilder.obtener(Interfaz.ELEGIR_CLASE).accion.emit("clase", {"id": "soldado"})
 	await _esperar(3)
+	var creador: CreadorPersonaje = null
+	for c in interfaz.get_children():
+		if c is CreadorPersonaje:
+			creador = c
+	_ok(creador != null, "después de la clase sale el creador de personaje")
+	creador.aceptar()
+	await _esperar(2)
 	_ok(jugador.ficha.clase == "soldado" and Partida.bando == "colonos" and Partida.creditos == 20, "partida nueva: Soldado de los Colonos con 20 créditos")
 	_ok(Partida.misiones.lista.size() >= 6, "carga la cadena de misiones de los Colonos (%d)" % Partida.misiones.lista.size())
 

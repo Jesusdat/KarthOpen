@@ -23,6 +23,11 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   y `recibir_golpe(golpe) -> String` (ver `combate/golpe.gd`).
 - Personaje: `Ficha` (clase, inventario, equipo y cifras) dentro del `Jugador`; las habilidades
   de Karth se ejecutan con `Habilidades3D` (casillas → metros con `datos/progresion.cfg`).
+- Cuerpo humano: el de MPFB2 (`modelos/humano/humano.glb`), hecho con
+  `herramientas/blender/mpfb/exportar_humano.py` (formas en `formas_humano.json`). En Godot,
+  `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
+  catálogo `datos/apariencia.cfg`). El creador es `ui/creador_personaje.gd`; la receta va en
+  `Ficha.apariencia` y se guarda con la partida. Los NPC "humano" usan una receta al azar fija.
 - Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
 - Partida (bando, créditos, Ecos, Sincronía, implantes, misiones, guardado en
   `user://karth_open_partida.json`) en el autoload `Partida`. La Sincronía usa la copia de
@@ -40,6 +45,7 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 ## Pruebas
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
-  5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) — deben terminar en "TODO BIEN".
+  5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
+  personajes con MPFB2) — deben terminar en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

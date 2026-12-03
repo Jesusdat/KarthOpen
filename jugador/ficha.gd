@@ -16,7 +16,8 @@ var nivel := 1
 var inventario := {}                  # objeto -> cantidad
 var equipo := {}                      # ranura -> objeto ("" = vacía)
 var capacidad := 30
-var implantes: Array = []             # implantes de Custodia (ids de SincroniaKarth.MEJORAS)
+var implantes: Array = []
+var apariencia := {}                  # receta del creador de personajes (kit/apariencia)             # implantes de Custodia (ids de SincroniaKarth.MEJORAS)
 
 
 func _init() -> void:
@@ -199,7 +200,8 @@ func desequipar(r: String) -> bool:
 
 ## Para guardar la partida más adelante.
 func a_diccionario() -> Dictionary:
-	return {"clase": clase, "nivel": nivel, "inventario": inventario.duplicate(), "equipo": equipo.duplicate()}
+	return {"clase": clase, "nivel": nivel, "inventario": inventario.duplicate(), "equipo": equipo.duplicate(),
+			"apariencia": apariencia.duplicate(true)}
 
 
 func desde_diccionario(d: Dictionary) -> void:
@@ -212,4 +214,5 @@ func desde_diccionario(d: Dictionary) -> void:
 		inventario[String(item)] = int(inv[item])
 	for r in Objetos.RANURAS:
 		equipo[r] = String(d.get("equipo", {}).get(r, ""))
+	apariencia = d.get("apariencia", {})
 	cambio.emit()

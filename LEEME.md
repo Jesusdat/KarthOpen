@@ -5,7 +5,8 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 
 ## Abrir y probar
 1. Abre la carpeta en Godot 4.7.2 (la primera vez importa los recursos; tarda un poco).
-2. F5 abre `mundo/prueba.tscn`: menú principal (Continuar / Nueva partida) → bando → clase.
+2. F5 abre `mundo/prueba.tscn`: menú principal (Continuar / Nueva partida) → bando → clase →
+   crear personaje.
 
 | Control | Acción |
 |---|---|
@@ -41,6 +42,8 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `jugador/` — jugador en tercera persona y cámara orbital.
 - `combate/golpe.gd` — cómo se reparten los golpes (lo usan jugador y criaturas).
 - `criaturas/` — criatura con IA, guarida que las repone y el modelo de piezas de Karth (`modelos/*.json`).
+- `jugador/cuerpo_humano.gd`, `ui/creador_personaje.gd`, `datos/apariencia.cfg` — el humano de MPFB2 y el creador.
+- `herramientas/blender/mpfb/` — el script de Blender que exporta el humano de MPFB2.
 - `jugador/ficha.gd` — clase, inventario, equipo y las cifras que salen de ellos.
 - `combate/habilidades_3d.gd` — las habilidades de Karth en 3D (apunta, forma, efectos, carga).
 - `mundo/botin.gd` — objetos tirados que se recogen con E.
@@ -50,6 +53,25 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `mundo/npc.gd`, `ui/dialogo_ui.gd` — personajes y sus diálogos.
 - `nucleo/efectos.gd` — sonidos, efectos, números de daño, pausa al golpear.
 - `ui/` — HUD (vida y estamina), barra del enemigo y aviso de "Has caído".
+
+## Creador de personajes (MPFB2)
+Después de elegir la clase, la cámara se pone frente a tu personaje y a la derecha están:
+**Cuerpo** (estatura, sexo, edad, músculo, peso, proporciones, hombros, pecho, cintura…),
+**Rostro** (cabeza, nariz, boca, labios, mentón, mandíbula, pómulos, ojos, cejas, orejas) y
+**Colores** (piel, pelo y cejas, ojos, camisa, pantalón, botas), más *Girar*, *Al azar*,
+*Volver* y *Aceptar*. La apariencia se guarda con la partida. Los NPC también son humanos de
+MPFB2, cada uno con su apariencia.
+
+El cuerpo es el humano base de MakeHuman/MPFB2 (CC0). Para rehacerlo o agregar formas:
+1. Agrega la forma en `herramientas/blender/mpfb/formas_humano.json` (un macro de MPFB o
+   targets de `data/targets`, con sus lados izquierdo y derecho si los tiene).
+2. Con MPFB2 instalado en Blender: `blender -b -P herramientas/blender/mpfb/exportar_humano.py`
+   (sale `modelos/humano/humano.glb`, con esqueleto *game_engine*, formas, zonas de color y las
+   animaciones quieto, caminar, golpe y apuntar).
+3. Agrega la forma a `datos/apariencia.cfg` (rango, nombre y pestaña en `grupos`).
+
+Pelo de verdad, ropa y pieles con textura salen de los paquetes de assets de MPFB2 (no vienen
+con el addon): cuando los tengas, se pueden colgar como piezas (`piezas` del catálogo).
 
 ## En la colonia
 - **Intendente**: las misiones de los Colonos (las de Karth, en orden) y la tienda.
