@@ -1,8 +1,7 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://mundo/prueba.gd" id="1_prueba"]
 [ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
-[ext_resource type="Script" path="res://mundo/dispersor_props.gd" id="3_props"]
 [ext_resource type="Script" path="res://jugador/jugador.gd" id="4_jugador"]
 [ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
 [ext_resource type="PackedScene" path="res://modelos/colono.glb" id="6_colono"]
@@ -57,10 +56,10 @@ directional_shadow_max_distance = 180.0
 
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("2_terreno")
+archivo_region = "res://mundo/regiones/colonia/terreno.res"
 
-[node name="Props" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
-script = ExtResource("3_props")
-terreno = NodePath("../Terreno")
+[node name="Inicio" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 20, 256)
 
 [node name="Jugador" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camara")]
 floor_snap_length = 0.3
@@ -90,20 +89,26 @@ current = true
 fov = 70.0
 far = 1500.0
 
-[node name="GuaridaNorte" type="Node3D" parent="." groups=["guaridas_prueba"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+[node name="GuaridaCercana" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 222)
 script = ExtResource("7_guarida")
 cantidad = 1
 radio = 2.0
 reaparicion = 15.0
 
-[node name="GuaridaEste" type="Node3D" parent="." groups=["guaridas_prueba"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 10)
+[node name="GuaridaLlanuras" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 0, 120)
 script = ExtResource("7_guarida")
 cantidad = 3
-radio = 6.0
+radio = 8.0
 reaparicion = 25.0
 
+[node name="GuaridaGrietas" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395, 0, 275)
+script = ExtResource("7_guarida")
+cantidad = 4
+radio = 10.0
+reaparicion = 30.0
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")
 jugador = NodePath("../Jugador")

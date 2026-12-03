@@ -30,7 +30,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/editor_datos/plugin.cfg")
+enabled=PackedStringArray("res://addons/editor_datos/plugin.cfg", "res://addons/editor_terreno/plugin.cfg")
 
 [layer_names]
 

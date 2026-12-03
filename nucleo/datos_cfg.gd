@@ -1,3 +1,4 @@
+@tool
 class_name DatosCfg
 ## Lectura sencilla de los .cfg de datos/ con caché.
 

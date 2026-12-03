@@ -1,6 +1,6 @@
 shader_type spatial;
-// Terreno de prueba: colores de Karth según altura y pendiente, con variación de ruido.
-// Más adelante el editor de terreno pintará capas (splat map) y esto mezclará texturas.
+// Terreno de Karth Open: color automático según altura y pendiente, y encima las 4 capas
+// que pinta el editor de terreno (la imagen "pintura": R, G, B y A = peso de cada capa).
 
 uniform vec3 color_pasto : source_color = vec3(0.32, 0.33, 0.18);
 uniform vec3 color_pasto_seco : source_color = vec3(0.45, 0.40, 0.25);
@@ -10,6 +10,14 @@ uniform vec3 color_cumbre : source_color = vec3(0.62, 0.60, 0.57);
 uniform float altura_ceniza = 18.0;
 uniform float altura_cumbre = 42.0;
 uniform float pendiente_roca : hint_range(0.0, 1.0) = 0.62;
+
+uniform sampler2D pintura : filter_linear, repeat_disable;
+uniform vec2 origen = vec2(0.0);
+uniform float lado_pintura = 513.0;
+uniform vec3 capa_0 : source_color = vec3(0.30, 0.34, 0.16);
+uniform vec3 capa_1 : source_color = vec3(0.36, 0.34, 0.33);
+uniform vec3 capa_2 : source_color = vec3(0.22, 0.21, 0.21);
+uniform vec3 capa_3 : source_color = vec3(0.42, 0.33, 0.22);
 
 varying vec3 pos_mundo;
 varying vec3 normal_mundo;
@@ -54,6 +62,16 @@ void fragment() {
 	float pendiente = 1.0 - normal_mundo.y;          // 0 = plano
 	float roca = smoothstep(pendiente_roca * 0.35, pendiente_roca * 0.55, pendiente + (n_fino - 0.5) * 0.08);
 	base = mix(base, color_roca * (0.8 + n_fino * 0.4), roca);
+
+	// capas pintadas
+	vec2 uv_p = (pos_mundo.xz - origen + 0.5) / lado_pintura;
+	vec4 w = texture(pintura, uv_p);
+	float total = w.r + w.g + w.b + w.a;
+	if (total > 0.001) {
+		vec3 pintado = (capa_0 * w.r + capa_1 * w.g + capa_2 * w.b + capa_3 * w.a) / total;
+		pintado *= 0.85 + n_grande * 0.3;
+		base = mix(base, pintado, clamp(total, 0.0, 1.0));
+	}
 
 	ALBEDO = base * (0.85 + n_fino * 0.3);
 	ROUGHNESS = mix(0.95, 0.8, roca);

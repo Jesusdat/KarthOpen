@@ -30,7 +30,6 @@ func _correr() -> void:
 	await _esperar(30)
 	var terreno: TerrenoKarth = escena.get_node("Terreno")
 	var jugador: Jugador = escena.get_node("Jugador")
-	var props: Node3D = escena.get_node("Props")
 	# clase fija y sin la ventana de elegir clase
 	(escena.get_node("Jugador") as Jugador).elegir_clase("soldado")
 	UIBuilder.cerrar_todo()
@@ -39,9 +38,9 @@ func _correr() -> void:
 		for c in (g as Guarida).vivas:
 			c.queue_free()
 		g.queue_free()
-	print("Terreno: %d m por lado, armado en %d ms; props: %d" % [terreno.lado, t_armado, props.get_child_count()])
+	print("Terreno: %d m por lado, armado en %d ms; props: %d" % [terreno.lado, t_armado, terreno.datos.props.size()])
 	_ok(terreno.lado == 512, "el terreno mide 512 m")
-	_ok(props.get_child_count() > 100, "hay props repartidos")
+	_ok(terreno.datos.props.size() > 100, "hay props repartidos")
 	_ok(jugador.is_on_floor(), "el jugador está en el suelo al empezar")
 	var suelo := terreno.altura_en(jugador.global_position.x, jugador.global_position.z)
 	_ok(absf(jugador.global_position.y - suelo) < 0.3, "el jugador pisa la altura del terreno (%.2f vs %.2f)" % [jugador.global_position.y, suelo])

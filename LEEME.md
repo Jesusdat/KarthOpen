@@ -26,14 +26,16 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 
 ## Dónde está cada cosa
 - `datos/movimiento.cfg` — velocidades, salto, esquiva, estamina y cámara.
-- `datos/terreno.cfg` — semilla, tamaño y relieve del terreno de prueba; props por bioma.
+- `datos/terreno.cfg` — capas de pintura, valores iniciales de los pinceles y el relieve con que se genera una región nueva.
 - `datos/controles.cfg` — teclas y botones.
 - `datos/combate.cfg` — daño, tiempos y costos de los ataques, bloqueo, fijar y la "sensación" (pausa al golpear, sacudida).
 - `datos/criaturas.cfg` — criaturas en 3D (vida, aguante, velocidad, visión), sus ataques y su botín.
 - `datos/progresion.cfg` — cómo se convierten los números de Karth (casillas a metros, daño de clase y equipo) y con qué empiezas.
 - `datos/clases.cfg`, `habilidades.cfg`, `objetos.cfg` — los mismos de Karth.
-- `mundo/terreno/` — terreno propio por bloques (malla + colisión) y su shader.
-- `mundo/dispersor_props.gd` — reparte árboles y rocas de PropForge sobre el terreno.
+- `mundo/terreno/` — terreno propio por bloques (malla + colisión), sus datos de región y su shader.
+- `mundo/regiones/colonia/terreno.res` — la región Colonia (alturas, pintura y props).
+- `addons/editor_terreno/` — el editor de terreno (plugin).
+- `herramientas/regiones/crear_colonia.tscn` — crea desde cero la primera versión de la Colonia.
 - `jugador/` — jugador en tercera persona y cámara orbital.
 - `combate/golpe.gd` — cómo se reparten los golpes (lo usan jugador y criaturas).
 - `criaturas/` — criatura con IA, guarida que las repone y el modelo de piezas de Karth (`modelos/*.json`).
@@ -44,12 +46,27 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `nucleo/efectos.gd` — sonidos, efectos, números de daño, pausa al golpear.
 - `ui/` — HUD (vida y estamina), barra del enemigo y aviso de "Has caído".
 
-En el editor, los nodos **Terreno** y **Props** tienen la casilla *Regenerar* para
-rehacerlos después de cambiar `datos/terreno.cfg`.
+## Editor de terreno
+Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock derecho):
+
+| Herramienta | Qué hace |
+|---|---|
+| Subir / Bajar | Levanta o hunde el suelo (Ctrl+clic hace lo contrario) |
+| Aplanar | Deja todo a la altura donde empezaste el trazo (mesetas, caminos) |
+| Suavizar | Redondea bordes y picos |
+| Ruido | Rompe superficies muy lisas |
+| Pintar | Pinta una capa: Pasto, Ceniza, Roca o Camino (Ctrl+clic o "Borrar pintura" la quita) |
+| Poner props / Quitar props | Coloca o quita árboles, rocas, cajas… de PropForge (eliges bioma y modelos) |
+
+- **Shift + rueda** cambia el radio; también hay deslizadores de fuerza y dureza del borde.
+- **Ctrl+Z** deshace cada trazo.
+- **Guardar región** (o Ctrl+S al guardar la escena) escribe `mundo/regiones/colonia/terreno.res`.
+- Las capas (nombres y colores) se cambian en `datos/terreno.cfg` [capas].
+- Las guaridas y el punto de **Inicio** son nodos normales: muévelos en la vista 3D (se pegan al suelo al jugar).
 
 ## Plan
 1. ✅ Base: terreno, jugador en tercera persona, cámara, estamina, HUD.
 2. ✅ Combate cuerpo a cuerpo (ligero, pesado, bloqueo, fijar objetivo) contra Nidales 3D.
 3. ✅ Clases, habilidades y objetos desde los .cfg de Karth; mochila con UIBuilder; botín.
-4. Editor de terreno propio (subir, bajar, aplanar, pintar, colocar props) y la primera región.
+4. ✅ Editor de terreno propio (subir, bajar, aplanar, suavizar, pintar, colocar props) y la primera región (Colonia).
 5. Misiones, NPC, elección de bando, Sincronía con la IA, guardado.
