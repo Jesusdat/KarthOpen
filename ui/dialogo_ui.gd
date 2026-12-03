@@ -27,7 +27,8 @@ func abrir(n: NPC) -> void:
 	if n.rol == "tablon":
 		texto = "Encargos de la colonia, clavados con lo que haya a la mano. Uno a la vez."
 	elif n.rol == "nodo":
-		texto = SincroniaKarth.SALUDO_NODO[Partida.umbral()]
+		var nodo := String(n.datos.get("nodo", "nodo"))
+		texto = SincroniaKarth.NODOS.get(nodo, SincroniaKarth.NODOS["nodo"])["saludo"][Partida.umbral()]
 	elif n.rol == "medico" and Partida.umbral() > 0 and SincroniaKarth.MEDICO_DICE[Partida.umbral()] != "" and randf() < 0.5:
 		texto = SincroniaKarth.MEDICO_DICE[Partida.umbral()]
 	elif n.rol == "herrero" and SincroniaKarth.HERRERO_DICE[Partida.umbral()] != "" and randf() < 0.5:

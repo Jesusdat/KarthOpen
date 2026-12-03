@@ -36,18 +36,24 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   tablón; diario con J (`ui/diario.json`, `Interfaz.abrir_diario`).
 - Misiones de `datos/misiones_<bando>.cfg` (`Misiones`); NPC de `datos/npcs.cfg` (`NPC`,
   roles intendente/medico/herrero/nodo) con diálogo en `ui/dialogo_ui.gd`.
-- Criaturas: ataques "cuerpo" (por defecto), "area_objetivo", "nova" e "invocar" (criaturas.cfg).
+- Criaturas: ataques "cuerpo" (por defecto), "area_objetivo", "nova", "barrido" e "invocar"
+  (criaturas.cfg).
 - Sonidos y efectos con el autoload `Efectos` (SfxBanco + FxBanco del kit, datos de Karth).
 - Terreno propio (`mundo/terreno/terreno_karth.gd`), sin Terrain3D. Cada región guarda alturas,
   pintura (4 capas) y props en un `DatosRegion` (`mundo/regiones/<region>/terreno.res`).
   Se edita con el plugin `addons/editor_terreno` (pinceles en la vista 3D, deshacer por zona).
-  `herramientas/regiones/crear_colonia.tscn` crea la primera versión de la Colonia (sobrescribe
+  `herramientas/regiones/crear_<region>.tscn` crea la primera versión de cada región (sobrescribe
   el .res: no correrlo si ya se retocó a mano).
+- Regiones: cada una es una escena completa (`mundo/regiones/<region>/<region>.tscn`, script
+  `Region`) con Terreno, Inicio, Jugador, Camara, Interfaz, guaridas, NPC, portales (`Portal`) y
+  entradas (Marker3D del grupo "entradas"). Viajar: `Partida.viajar(escena, entrada)` guarda todo
+  en memoria y cambia de escena; el guardado recuerda la región ("escena").
 
 ## Pruebas
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
-  personajes con MPFB2) y 7 (contratos y diario) — deben terminar en "TODO BIEN".
+  personajes con MPFB2), 7 (contratos y diario) y 8 (segunda región y viajes) — deben terminar
+  en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

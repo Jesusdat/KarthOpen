@@ -44,7 +44,7 @@ func _limpiar() -> void:
 
 
 func _correr() -> void:
-	escena = load("res://mundo/prueba.tscn").instantiate()
+	escena = load("res://mundo/regiones/colonia/colonia.tscn").instantiate()
 	add_child(escena)
 	await _esperar(20)
 	jugador = escena.get_node("Jugador")

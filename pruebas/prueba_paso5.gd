@@ -53,7 +53,7 @@ func _matar(tipo: String) -> void:
 
 func _correr() -> void:
 	Partida.borrar_guardado()
-	escena = load("res://mundo/prueba.tscn").instantiate()
+	escena = load("res://mundo/regiones/colonia/colonia.tscn").instantiate()
 	add_child(escena)
 	await _esperar(20)
 	jugador = escena.get_node("Jugador")

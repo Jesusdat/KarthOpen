@@ -56,7 +56,7 @@ func _matar(tipo: String) -> void:
 
 func _correr() -> void:
 	Partida.borrar_guardado()
-	escena = load("res://mundo/prueba.tscn").instantiate()
+	escena = load("res://mundo/regiones/colonia/colonia.tscn").instantiate()
 	add_child(escena)
 	await _esperar(20)
 	jugador = escena.get_node("Jugador")
@@ -80,7 +80,7 @@ func _correr() -> void:
 	var ops := _opciones()
 	_ok(ops.size() > 3, "ofrece contratos (%d)" % (ops.size() - 1))
 	_ok(ops.any(func(t): return t.begins_with("Patrulla de las llanuras")), "incluye \"Patrulla de las llanuras\" (Nidales)")
-	_ok(not ops.any(func(t): return t.begins_with("Plaga de zánganos")), "y no los que piden criaturas que todavía no existen")
+	_ok(not ops.any(func(t): return t.begins_with("Asalto al puesto")), "y no los que piden criaturas que todavía no existen")
 
 	# --- tomar, cumplir y cobrar un contrato de matar
 	_opcion("Patrulla de las llanuras")

@@ -5,7 +5,7 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 
 ## Abrir y probar
 1. Abre la carpeta en Godot 4.7.2 (la primera vez importa los recursos; tarda un poco).
-2. F5 abre `mundo/prueba.tscn`: menú principal (Continuar / Nueva partida) → bando → clase →
+2. F5 abre la Colonia (`mundo/regiones/colonia/colonia.tscn`): menú principal (Continuar / Nueva partida) → bando → clase →
    crear personaje.
 
 | Control | Acción |
@@ -37,9 +37,10 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `datos/progresion.cfg` — cómo se convierten los números de Karth (casillas a metros, daño de clase y equipo) y con qué empiezas.
 - `datos/clases.cfg`, `habilidades.cfg`, `objetos.cfg` — los mismos de Karth.
 - `mundo/terreno/` — terreno propio por bloques (malla + colisión), sus datos de región y su shader.
-- `mundo/regiones/colonia/terreno.res` — la región Colonia (alturas, pintura y props).
+- `mundo/regiones/<region>/` — cada región: su escena y su `terreno.res` (alturas, pintura y props).
+- `mundo/region.gd`, `mundo/portal.gd` — región y arcos para viajar entre regiones.
 - `addons/editor_terreno/` — el editor de terreno (plugin).
-- `herramientas/regiones/crear_colonia.tscn` — crea desde cero la primera versión de la Colonia.
+- `herramientas/regiones/crear_colonia.tscn`, `crear_ruinas.tscn` — crean desde cero la primera versión de cada región.
 - `jugador/` — jugador en tercera persona y cámara orbital.
 - `combate/golpe.gd` — cómo se reparten los golpes (lo usan jugador y criaturas).
 - `criaturas/` — criatura con IA, guarida que las repone y el modelo de piezas de Karth (`modelos/*.json`).
@@ -83,8 +84,17 @@ con el addon): cuando los tengas, se pueden colgar como piezas (`piezas` del cat
 - **Nodo de Custodia**: con los Ecos compras implantes de Custodia; cada uno sube tu Sincronía
   (el prototipo de Karth: los Ecos reemplazan a la XP y suben tu nivel de Eco).
 
-Las misiones 000 a 005 se pueden hacer en la Colonia (Nidales, Corredores, Escupidores y el
-Guardián de Nidal en las Grietas). Las siguientes llevan a regiones que todavía no existen.
+Las misiones 000 a 005 se hacen en la Colonia (Nidales, Corredores, Escupidores y el Guardián
+de Nidal en las Grietas) y las 006 a 009 en las Ruinas profundas. Las siguientes llevan a
+regiones que todavía no existen.
+
+## Regiones
+- **Colonia**: la colonia, las Llanuras de ceniza, las Grietas y unas ruinas al noreste, donde
+  está el arco para **descender a las Ruinas profundas**.
+- **Ruinas profundas**: más oscura. Llegas al sur; al oeste las Cuevas de Nidal (cañones con
+  Zánganos), al noreste la plaza de las ruinas (Centinelas y el **Nodo profundo**, con los
+  implantes más fuertes de Custodia) y al norte el santuario del **Eco de las Ruinas** (jefe).
+  El arco del sur regresa a la Colonia.
 La partida se guarda sola al entregar una misión y al salir desde la pausa.
 
 ## Editor de terreno
@@ -101,7 +111,7 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 
 - **Shift + rueda** cambia el radio; también hay deslizadores de fuerza y dureza del borde.
 - **Ctrl+Z** deshace cada trazo.
-- **Guardar región** (o Ctrl+S al guardar la escena) escribe `mundo/regiones/colonia/terreno.res`.
+- **Guardar región** (o Ctrl+S al guardar la escena) escribe el `terreno.res` de esa región.
 - Las capas (nombres y colores) se cambian en `datos/terreno.cfg` [capas].
 - Las guaridas y el punto de **Inicio** son nodos normales: muévelos en la vista 3D (se pegan al suelo al jugar).
 

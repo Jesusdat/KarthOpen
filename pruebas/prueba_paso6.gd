@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func _correr() -> void:
 	Partida.borrar_guardado()
-	var escena: Node = load("res://mundo/prueba.tscn").instantiate()
+	var escena: Node = load("res://mundo/regiones/colonia/colonia.tscn").instantiate()
 	add_child(escena)
 	await _esperar(20)
 	var jugador: Jugador = escena.get_node("Jugador")

@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _correr() -> void:
 	var t0 := Time.get_ticks_msec()
-	var escena: Node = load("res://mundo/prueba.tscn").instantiate()
+	var escena: Node = load("res://mundo/regiones/colonia/colonia.tscn").instantiate()
 	add_child(escena)
 	var t_armado := Time.get_ticks_msec() - t0
 	await _esperar(30)

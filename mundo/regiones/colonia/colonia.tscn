@@ -1,6 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
-[ext_resource type="Script" path="res://mundo/prueba.gd" id="1_prueba"]
+[ext_resource type="Script" path="res://mundo/region.gd" id="1_prueba"]
 [ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
 [ext_resource type="Script" path="res://jugador/jugador.gd" id="4_jugador"]
 [ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
 [ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
 [ext_resource type="Script" path="res://mundo/npc.gd" id="9_npc"]
+[ext_resource type="Script" path="res://mundo/portal.gd" id="10_portal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
 sky_top_color = Color(0.32, 0.36, 0.45, 1)
@@ -41,8 +42,9 @@ radius = 0.2
 
 [sub_resource type="CameraAttributesPractical" id="atributos"]
 
-[node name="Prueba" type="Node3D"]
+[node name="Colonia" type="Node3D"]
 script = ExtResource("1_prueba")
+nombre = "Colonia"
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("ambiente")
@@ -160,6 +162,16 @@ id = "nodo"
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 272, 0, 255)
 script = ExtResource("9_npc")
 id = "tablon"
+
+[node name="PortalRuinas" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 392, 0, 82)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/ruinas/ruinas.tscn"
+entrada = "desde_colonia"
+texto = "Descender a las Ruinas profundas"
+
+[node name="desde_ruinas" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 386, 0, 92)
 
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")

@@ -1,0 +1,164 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://mundo/region.gd" id="1_prueba"]
+[ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
+[ext_resource type="Script" path="res://jugador/jugador.gd" id="4_jugador"]
+[ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
+[ext_resource type="Script" path="res://jugador/cuerpo_humano.gd" id="6_cuerpo"]
+[ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
+[ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
+[ext_resource type="Script" path="res://mundo/npc.gd" id="9_npc"]
+[ext_resource type="Script" path="res://mundo/portal.gd" id="10_portal"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
+sky_top_color = Color(0.12, 0.1, 0.2, 1)
+sky_horizon_color = Color(0.42, 0.34, 0.5, 1)
+ground_bottom_color = Color(0.12, 0.11, 0.1, 1)
+ground_horizon_color = Color(0.42, 0.34, 0.5, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_mat")
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("cielo")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+tonemap_mode = 3
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.36, 0.3, 0.48, 1)
+fog_density = 0.007
+fog_sky_affect = 0.4
+glow_enabled = true
+
+[sub_resource type="CapsuleShape3D" id="capsula"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="esfera_camara"]
+radius = 0.2
+
+[sub_resource type="CameraAttributesPractical" id="atributos"]
+
+[node name="Ruinas" type="Node3D"]
+script = ExtResource("1_prueba")
+nombre = "Ruinas profundas"
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+camera_attributes = SubResource("atributos")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.413176, 0.492404, 0, 0.766044, 0.642788, -0.642788, -0.492404, 0.586824, 0, 60, 0)
+light_color = Color(0.8, 0.75, 1, 1)
+light_energy = 0.8
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="Terreno" type="Node3D" parent="."]
+script = ExtResource("2_terreno")
+archivo_region = "res://mundo/regiones/ruinas/terreno.res"
+
+[node name="Inicio" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 20, 448)
+
+[node name="Jugador" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camara")]
+floor_snap_length = 0.3
+script = ExtResource("4_jugador")
+camara = NodePath("../Camara")
+
+[node name="Colision" type="CollisionShape3D" parent="Jugador"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("capsula")
+
+[node name="Modelo" type="Node3D" parent="Jugador"]
+
+[node name="CuerpoHumano" type="Node3D" parent="Jugador/Modelo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_cuerpo")
+
+[node name="Camara" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("5_camara")
+objetivo = NodePath("../Jugador")
+
+[node name="Brazo" type="SpringArm3D" parent="Camara"]
+shape = SubResource("esfera_camara")
+spring_length = 4.5
+margin = 0.1
+
+[node name="Camara" type="Camera3D" parent="Camara/Brazo"]
+current = true
+fov = 70.0
+far = 1500.0
+
+[node name="ZanganosCuevaSur" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 190)
+script = ExtResource("7_guarida")
+tipo = "zangano"
+cantidad = 4
+radio = 8.0
+reaparicion = 25.0
+
+[node name="ZanganosCuevaNorte" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 300)
+script = ExtResource("7_guarida")
+tipo = "zangano"
+cantidad = 4
+radio = 8.0
+reaparicion = 25.0
+
+[node name="NidalesCamino" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 300)
+script = ExtResource("7_guarida")
+tipo = "nidal"
+cantidad = 3
+radio = 8.0
+reaparicion = 25.0
+
+[node name="CentinelasPlaza" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 375, 0, 145)
+script = ExtResource("7_guarida")
+tipo = "centinela"
+cantidad = 3
+radio = 10.0
+reaparicion = 40.0
+
+[node name="CentinelasCamino" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330, 0, 225)
+script = ExtResource("7_guarida")
+tipo = "centinela"
+cantidad = 2
+radio = 6.0
+reaparicion = 40.0
+
+[node name="Eco" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 62)
+script = ExtResource("7_guarida")
+tipo = "eco"
+cantidad = 1
+radio = 1.0
+reaparicion = 300.0
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="NodoProfundo" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352, 0, 168)
+script = ExtResource("9_npc")
+id = "nodo_ruinas"
+
+[node name="PortalColonia" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 478)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/colonia/colonia.tscn"
+entrada = "desde_ruinas"
+texto = "Subir a la Colonia"
+color = Color(1, 0.75, 0.45, 1)
+
+[node name="desde_colonia" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 468)
+
+[node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("8_interfaz")
+jugador = NodePath("../Jugador")

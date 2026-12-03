@@ -163,6 +163,9 @@ func _persigue(delta: float) -> void:
 		elif tipo_ataque == "nova":
 			_punto_area = global_position
 			_mostrar_marca(_punto_area, float(ataque["datos"].get("radio", 4.0)))
+		elif tipo_ataque == "barrido":
+			_punto_area = global_position + _dir_ataque * float(ataque["datos"].get("adelante", 2.0))
+			_mostrar_marca(_punto_area, float(ataque["datos"].get("radio", 2.0)))
 		Efectos.sonido("aviso", global_position + Vector3.UP)
 		return
 	var dir := hacia.normalized() + _separacion() * 0.6
@@ -248,11 +251,11 @@ func _ataca(delta: float) -> void:
 
 
 ## Ataques que no son cuerpo a cuerpo: "area_objetivo" (cae donde estabas), "nova"
-## (alrededor de la criatura) e "invocar" (llama criaturas).
+## (alrededor de la criatura), "barrido" (un área frente a ella) e "invocar" (llama criaturas).
 func _ataque_especial(tipo_ataque: String, a: Dictionary) -> void:
 	_quitar_marca()
 	match tipo_ataque:
-		"area_objetivo", "nova":
+		"area_objetivo", "nova", "barrido":
 			var golpe := {"dano": float(a.get("dano", 10.0)), "aturdir": 0.0, "empuje": 6.0,
 					"origen": self, "fuerte": true}
 			var centro := _punto_area + Vector3.UP * 0.6

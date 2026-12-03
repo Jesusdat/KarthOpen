@@ -211,34 +211,58 @@ func hay_guardado() -> bool:
 	return FileAccess.file_exists(RUTA)
 
 
-func guardar() -> Error:
-	if jugador == null or not is_instance_valid(jugador) or jugador.ficha.clase == "":
-		return ERR_UNCONFIGURED
+## Todo lo de la partida como diccionario (para guardar y para viajar entre regiones).
+func instantanea() -> Dictionary:
 	var p: Vector3 = jugador.global_position
-	var d := {
+	var escena := jugador.get_tree().current_scene.scene_file_path if jugador.get_tree().current_scene else ""
+	if region_escena != "":
+		escena = region_escena
+	return {
 		"version": VERSION, "bando": bando, "creditos": creditos, "ecos": ecos, "ecos_total": ecos_total,
 		"sincronia": sincronia, "implantes": implantes.duplicate(), "misiones": misiones.a_diccionario(),
 		"contratos": contratos.a_diccionario(), "voces": voces.duplicate(),
-		"ficha": jugador.ficha.a_diccionario(),
+		"ficha": jugador.ficha.a_diccionario(), "escena": escena,
 		"jugador": {"pos": [p.x, p.y, p.z], "vida": jugador.vida, "energia": jugador.energia},
 		"fecha": Time.get_datetime_string_from_system(),
 	}
+
+
+func guardar() -> Error:
+	if jugador == null or not is_instance_valid(jugador) or jugador.ficha.clase == "":
+		return ERR_UNCONFIGURED
 	var f := FileAccess.open(RUTA, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(d, "\t"))
+	f.store_string(JSON.stringify(instantanea(), "\t"))
 	f.close()
 	UIBuilder.notificar("Partida guardada")
 	return OK
 
 
-## Carga la partida guardada en el jugador actual. Devuelve false si no hay o está dañada.
-func cargar() -> bool:
-	if not hay_guardado() or jugador == null:
-		return false
+func leer_guardado() -> Dictionary:
+	if not hay_guardado():
+		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(RUTA))
-	if not (d is Dictionary):
+	return d if d is Dictionary else {}
+
+
+## Carga la partida guardada. Si se guardó en otra región, viaja a ella primero.
+## Devuelve false si no hay partida o está dañada.
+func cargar() -> bool:
+	var d := leer_guardado()
+	if d.is_empty() or jugador == null:
 		return false
+	var escena := String(d.get("escena", ""))
+	if escena != "" and escena != region_escena and ResourceLoader.exists(escena):
+		_viaje = {"datos": d, "entrada": ""}
+		cambiar_escena.call(escena)
+		return true
+	aplicar(d, true)
+	return true
+
+
+## Pone en el jugador actual una instantánea (de un guardado o de un viaje).
+func aplicar(d: Dictionary, con_posicion: bool) -> void:
 	bando = String(d.get("bando", "colonos"))
 	creditos = int(d.get("creditos", 0))
 	ecos = int(d.get("ecos", 0))
@@ -255,12 +279,50 @@ func cargar() -> bool:
 	_aplicar_ficha()
 	var j: Dictionary = d.get("jugador", {})
 	var pos: Array = j.get("pos", [])
-	if pos.size() == 3:
+	if con_posicion and pos.size() == 3:
 		jugador.colocar(Vector3(pos[0], pos[1], pos[2]))
 	jugador.vida = clampf(float(j.get("vida", jugador.vida_max)), 1.0, jugador.vida_max)
 	jugador.energia = clampf(float(j.get("energia", 0.0)), 0.0, jugador.energia_max)
 	cambio.emit()
-	return true
+
+
+# ================================================================ viajar entre regiones
+
+## Cómo se cambia de escena (las pruebas lo reemplazan para no salir de su escena).
+var cambiar_escena := func(ruta: String) -> void: get_tree().change_scene_to_file(ruta)
+var region_escena := ""            # escena de la región actual (la pone la región al cargar)
+var region_nombre := ""
+var _viaje := {}
+
+
+## Viaja a otra región: guarda todo en memoria, cambia de escena y aparece en `entrada`
+## (un Marker3D del grupo "entradas" con ese nombre en la región nueva).
+func viajar(escena: String, entrada: String) -> void:
+	_viaje = {"datos": instantanea(), "entrada": entrada}
+	cambiar_escena.call(escena)
+
+
+func hay_viaje() -> bool:
+	return not _viaje.is_empty()
+
+
+## La región nueva llama esto al cargar: aplica la partida y coloca al jugador.
+func terminar_viaje(j: Node) -> void:
+	jugador = j
+	var v := _viaje
+	_viaje = {}
+	var entrada := String(v.get("entrada", ""))
+	aplicar(v.get("datos", {}), entrada == "")
+	if entrada != "":
+		for m in j.get_tree().get_nodes_in_group("entradas"):
+			if m.name == entrada:
+				var p: Vector3 = (m as Node3D).global_position
+				var t := j.get_tree().get_first_node_in_group("terreno") as TerrenoKarth
+				if t:
+					p.y = t.altura_en(p.x, p.z) + 0.3
+				j.colocar(p)
+				break
+	UIBuilder.notificar(region_nombre if region_nombre != "" else "Llegaste", {"color": Color(0.95, 0.8, 0.5)})
 
 
 func borrar_guardado() -> void:

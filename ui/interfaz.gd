@@ -41,7 +41,9 @@ func _ready() -> void:
 	Partida.voz.connect(mostrar_voz)
 	jugador.ficha.cambio.connect(_publicar_partida)
 	_publicar_partida()
-	if clase_inicial != "":
+	if Partida.hay_viaje():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED     # llega de otra región: la región lo coloca
+	elif clase_inicial != "":
 		Partida.nueva(bando)
 		jugador.elegir_clase(clase_inicial)
 	else:
@@ -95,10 +97,9 @@ func mostrar_menu() -> void:
 	var hay := Partida.hay_guardado()
 	var texto := ""
 	if hay:
-		var d = JSON.parse_string(FileAccess.get_file_as_string(Partida.RUTA))
-		if d is Dictionary:
-			var f: Dictionary = d.get("ficha", {})
-			texto = "%s · %s" % [String(DatosCfg.valor(CLASES, String(f.get("clase", "")), "name", "")), String(d.get("fecha", "")).replace("T", " ")]
+		var d := Partida.leer_guardado()
+		var f: Dictionary = d.get("ficha", {})
+		texto = "%s · %s" % [String(DatosCfg.valor(CLASES, String(f.get("clase", "")), "name", "")), String(d.get("fecha", "")).replace("T", " ")]
 	UIBuilder.estado.fusionar("menu", {"hay_partida": hay, "partida": texto})
 	var v := UIBuilder.abrir(MENU)
 	v.accion.connect(_al_menu.bind(v))
