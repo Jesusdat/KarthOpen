@@ -11,6 +11,7 @@ const MENU := "res://ui/menu_principal.json"
 const ELEGIR_BANDO := "res://ui/elegir_bando.json"
 const ELEGIR_CLASE := "res://ui/elegir_clase.json"
 const PAUSA := "res://ui/pausa.json"
+const DIARIO := "res://ui/diario.json"
 const CLASES := "res://datos/clases.cfg"
 const BANDOS := "res://datos/bandos.cfg"
 
@@ -53,6 +54,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 			mochila.alternar()
 			_actualizar_raton()
 		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("diario") and jugador.ficha.clase != "" and not get_tree().paused:
+		if UIBuilder.obtener(DIARIO):
+			UIBuilder.obtener(DIARIO).cerrar()
+		elif not dialogo.abierto():
+			abrir_diario()
+		_actualizar_raton()
+		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("soltar_raton"):
 		# Esc: si no hay ventanas (UIBuilder ya cerró la de arriba), pausa
 		if UIBuilder.obtener(PAUSA):
@@ -72,7 +80,11 @@ func _process(delta: float) -> void:
 		_t_voz -= delta
 		if _t_voz <= 0.0:
 			UIBuilder.estado.fusionar("voz", {"visible": false})
-	var resumen := Partida.misiones.resumen(jugador.ficha)
+	var partes: Array[String] = []
+	for r in [Partida.misiones.resumen(jugador.ficha), Partida.contratos.resumen(jugador.ficha)]:
+		if r != "":
+			partes.append(r)
+	var resumen := "\n\n".join(partes)
 	UIBuilder.estado.fusionar("mision", {"visible": resumen != "", "texto": resumen})
 
 
@@ -204,6 +216,40 @@ func reanudar() -> void:
 		v.cerrar()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# ================================================================ diario
+
+## Diario (J): misión actual, contrato, historia (misiones cumplidas) y lo que dijo Custodia.
+func abrir_diario() -> void:
+	var f := jugador.ficha
+	var mis := Partida.misiones
+	var m := mis.actual()
+	var d := {"historia": [], "voces": []}
+	if m.is_empty():
+		d.merge({"mision_titulo": "Sin órdenes", "mision_texto": "No quedan misiones por ahora.", "mision_avance": ""}, true)
+	elif not mis.aceptada:
+		d.merge({"mision_titulo": "Sin misión aceptada", "mision_texto": "Habla con el Intendente en la colonia.", "mision_avance": ""}, true)
+	else:
+		d.merge({"mision_titulo": String(m.get("title", "")), "mision_texto": String(m.get("text", "")),
+				"mision_avance": "Llevas %d de %d%s" % [mis.avance(f), int(m.get("count", 1)), " · vuelve con el Intendente" if mis.lista_para_entregar(f) else ""]}, true)
+	var c := Partida.contratos.actual()
+	if c.is_empty():
+		d.merge({"contrato_titulo": "Sin contrato", "contrato_texto": "El tablón de la colonia tiene encargos que se pueden repetir.", "contrato_avance": "Contratos cumplidos: %d" % Partida.contratos.cumplidos}, true)
+	else:
+		d.merge({"contrato_titulo": String(c.get("title", "")), "contrato_texto": "%s\n%s" % [c.get("text", ""), c.get("region", "")],
+				"contrato_avance": "Llevas %d de %d" % [Partida.contratos.avance(f), int(c.get("count", 1))]}, true)
+	for id in mis.completadas:
+		for x in mis.lista:
+			if x["id"] == id:
+				d["historia"].push_front({"titulo": String(x.get("title", "")), "texto": String(x.get("done_text", ""))})
+	for v in Partida.voces:
+		d["voces"].push_front({"texto": v})
+	if UIBuilder.estado.leer("diario.pestana") == null:
+		d["pestana"] = 0
+	UIBuilder.estado.fusionar("diario", d)
+	UIBuilder.abrir(DIARIO)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 # ================================================================ diálogos y voz

@@ -18,11 +18,19 @@ var ecos_total := 0                # para el nivel de Eco (gastar no lo baja)
 var sincronia := 0                 # 0..100
 var implantes: Array[String] = []
 var misiones := Misiones.new()
+var contratos := Contratos.new()
+var voces: Array[String] = []      # lo que ha dicho Custodia (para el diario)
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	misiones.cambio.connect(func() -> void: cambio.emit())
+	contratos.cambio.connect(func() -> void: cambio.emit())
+	voz.connect(func(t: String) -> void:
+		if t != "" and (voces.is_empty() or voces.back() != t):
+			voces.append(t)
+			if voces.size() > 40:
+				voces.pop_front())
 
 
 ## Empieza una partida nueva de un bando (la clase la elige el jugador después).
@@ -33,7 +41,9 @@ func nueva(nuevo_bando: String) -> void:
 	ecos_total = 0
 	sincronia = 0
 	implantes.clear()
+	voces.clear()
 	misiones.cargar(bando)
+	contratos.desde_diccionario({})
 	_aplicar_ficha()
 	cambio.emit()
 
@@ -93,6 +103,7 @@ func registrar_baja(c: Node) -> void:
 	ganar_ecos(int(ceil(xp * SincroniaKarth.ECOS_POR_XP)))
 	ganar_creditos(int(datos.get("creditos", 0)))
 	misiones.registrar_baja(tipo)
+	contratos.registrar_baja(tipo)
 
 
 # ================================================================ implantes (Nodo de Custodia)
@@ -183,6 +194,17 @@ func entregar_mision() -> Dictionary:
 	return m
 
 
+## Cobra el contrato del tablón: créditos y Ecos (XP × 2, como las misiones).
+func cobrar_contrato() -> Dictionary:
+	var c := contratos.cobrar(jugador.ficha)
+	if c.is_empty():
+		return c
+	ganar_creditos(int(c.get("reward_cr", 0)))
+	ganar_ecos(int(ceil(int(c.get("reward_xp", 0)) * SincroniaKarth.ECOS_POR_XP)))
+	guardar()
+	return c
+
+
 # ================================================================ guardado
 
 func hay_guardado() -> bool:
@@ -196,6 +218,7 @@ func guardar() -> Error:
 	var d := {
 		"version": VERSION, "bando": bando, "creditos": creditos, "ecos": ecos, "ecos_total": ecos_total,
 		"sincronia": sincronia, "implantes": implantes.duplicate(), "misiones": misiones.a_diccionario(),
+		"contratos": contratos.a_diccionario(), "voces": voces.duplicate(),
 		"ficha": jugador.ficha.a_diccionario(),
 		"jugador": {"pos": [p.x, p.y, p.z], "vida": jugador.vida, "energia": jugador.energia},
 		"fecha": Time.get_datetime_string_from_system(),
@@ -223,6 +246,8 @@ func cargar() -> bool:
 	sincronia = int(d.get("sincronia", 0))
 	implantes.assign(d.get("implantes", []))
 	misiones.desde_diccionario(d.get("misiones", {}))
+	contratos.desde_diccionario(d.get("contratos", {}))
+	voces.assign(d.get("voces", []))
 	var f: Ficha = jugador.ficha
 	f.desde_diccionario(d.get("ficha", {}))
 	jugador.habilidades.poner(f.habilidades())

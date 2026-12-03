@@ -24,6 +24,8 @@ func _ready() -> void:
 	var tipo_modelo := String(datos.get("modelo", "humano"))
 	if tipo_modelo == "nodo":
 		_modelo = _crear_nodo()
+	elif tipo_modelo == "tablon":
+		_modelo = _crear_tablon()
 	elif tipo_modelo == "humano":
 		# Un humano de MPFB2 con una apariencia al azar fija para este NPC (siempre la misma)
 		var cat := CuerpoHumano.catalogo()
@@ -77,6 +79,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if rol == "tablon":
+		return
 	if rol == "nodo" and _modelo:
 		_modelo.rotation.y += delta * 0.4
 		_modelo.position.y = 0.15 + sin(_t * 1.5) * 0.08
@@ -89,7 +93,12 @@ func _process(delta: float) -> void:
 
 
 func texto_interaccion() -> String:
-	return "[E] %s %s" % ["Tocar el" if rol == "nodo" else "Hablar con", nombre]
+	var verbo := "Hablar con"
+	if rol == "nodo":
+		verbo = "Tocar el"
+	elif rol == "tablon":
+		verbo = "Leer el"
+	return "[E] %s %s" % [verbo, nombre]
 
 
 func interactuar(_jugador: Node) -> void:
@@ -144,4 +153,41 @@ func _crear_nodo() -> Node3D:
 	luz.omni_range = 7.0
 	luz.position.y = 1.4
 	raiz.add_child(luz)
+	return raiz
+
+
+## Tablón de madera con papeles clavados.
+func _crear_tablon() -> Node3D:
+	var raiz := Node3D.new()
+	var madera := StandardMaterial3D.new()
+	madera.albedo_color = Color(0.32, 0.22, 0.14)
+	madera.roughness = 0.9
+	var papel := StandardMaterial3D.new()
+	papel.albedo_color = Color(0.85, 0.8, 0.68)
+	for x in [-0.85, 0.85]:
+		var poste := MeshInstance3D.new()
+		var caja := BoxMesh.new()
+		caja.size = Vector3(0.12, 2.0, 0.12)
+		poste.mesh = caja
+		poste.material_override = madera
+		poste.position = Vector3(x, 1.0, 0)
+		raiz.add_child(poste)
+	var tabla := MeshInstance3D.new()
+	var t := BoxMesh.new()
+	t.size = Vector3(1.9, 1.0, 0.06)
+	tabla.mesh = t
+	tabla.material_override = madera
+	tabla.position = Vector3(0, 1.45, 0)
+	raiz.add_child(tabla)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 7
+	for i in 6:
+		var hoja := MeshInstance3D.new()
+		var h := BoxMesh.new()
+		h.size = Vector3(0.32, 0.4, 0.01)
+		hoja.mesh = h
+		hoja.material_override = papel
+		hoja.position = Vector3(-0.65 + (i % 3) * 0.62 + azar.randf_range(-0.05, 0.05), 1.68 - (i / 3) * 0.46, 0.04)
+		hoja.rotation.z = azar.randf_range(-0.12, 0.12)
+		raiz.add_child(hoja)
 	return raiz

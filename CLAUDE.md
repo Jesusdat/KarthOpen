@@ -32,6 +32,8 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - Partida (bando, créditos, Ecos, Sincronía, implantes, misiones, guardado en
   `user://karth_open_partida.json`) en el autoload `Partida`. La Sincronía usa la copia de
   `sincronia.gd` de Karth (`nucleo/sincronia_karth.gd`, clase `SincroniaKarth`).
+- Contratos repetibles de `datos/contratos.cfg` (`Contratos`, en `Partida.contratos`) en el NPC
+  tablón; diario con J (`ui/diario.json`, `Interfaz.abrir_diario`).
 - Misiones de `datos/misiones_<bando>.cfg` (`Misiones`); NPC de `datos/npcs.cfg` (`NPC`,
   roles intendente/medico/herrero/nodo) con diálogo en `ui/dialogo_ui.gd`.
 - Criaturas: ataques "cuerpo" (por defecto), "area_objetivo", "nova" e "invocar" (criaturas.cfg).
@@ -46,6 +48,6 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
-  personajes con MPFB2) — deben terminar en "TODO BIEN".
+  personajes con MPFB2) y 7 (contratos y diario) — deben terminar en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

@@ -24,7 +24,9 @@ func abierto() -> bool:
 func abrir(n: NPC) -> void:
 	npc = n
 	var texto := n.saludo()
-	if n.rol == "nodo":
+	if n.rol == "tablon":
+		texto = "Encargos de la colonia, clavados con lo que haya a la mano. Uno a la vez."
+	elif n.rol == "nodo":
 		texto = SincroniaKarth.SALUDO_NODO[Partida.umbral()]
 	elif n.rol == "medico" and Partida.umbral() > 0 and SincroniaKarth.MEDICO_DICE[Partida.umbral()] != "" and randf() < 0.5:
 		texto = SincroniaKarth.MEDICO_DICE[Partida.umbral()]
@@ -50,6 +52,7 @@ func _principal(texto: String) -> void:
 		"intendente": ops = _ops_intendente()
 		"medico": ops = _ops_medico()
 		"herrero": ops = _ops_herrero()
+		"tablon": ops = _ops_tablon()
 		"nodo":
 			ops = _ops_nodo()
 			texto += "\n\n" + _estado_nodo()
@@ -227,4 +230,36 @@ func _ops_nodo() -> Array:
 		ops.append(["Purgar %s (%d cr)" % [m["nombre"], Partida.costo_purga()], func() -> void:
 			var error := Partida.purgar(id)
 			_volver(error if error != "" else String(SincroniaKarth.SUSURRO_BAJA[Partida.umbral()]))])
+	return ops
+
+
+# ================================================================ Tablón de contratos
+
+func _ops_tablon() -> Array:
+	var ops := []
+	var con := Partida.contratos
+	var f := jugador.ficha
+	var c := con.actual()
+	if not c.is_empty():
+		if con.listo(f):
+			ops.append(["Cobrar: %s (+%d cr)" % [c.get("title", ""), int(c.get("reward_cr", 0))], func() -> void:
+				var hecho := Partida.cobrar_contrato()
+				UIBuilder.notificar("Contrato cumplido: %s" % hecho.get("title", ""), {"color": Color(0.95, 0.75, 0.3)})
+				_volver("Pagado. Siempre hay más trabajo.")])
+		else:
+			ops.append(["Mi contrato: %s (%d/%d)" % [c.get("title", ""), con.avance(f), int(c.get("count", 1))], func() -> void:
+				_mostrar("%s\n\n%s · Llevas %d de %d." % [c.get("text", ""), c.get("region", ""), con.avance(f), int(c.get("count", 1))],
+						[["Volver", _volver]])])
+		ops.append(["Abandonar el contrato", func() -> void:
+			con.abandonar()
+			_volver("Otro lo tomará.")])
+		return ops
+	for d in con.disponibles(Partida.misiones):
+		var premio := "%d cr, %d Ecos" % [int(d.get("reward_cr", 0)), int(ceil(int(d.get("reward_xp", 0)) * SincroniaKarth.ECOS_POR_XP))]
+		ops.append(["%s — %s  (%s)" % [d.get("title", ""), d.get("region", ""), premio], func() -> void:
+			_mostrar("%s\n\nNiveles %s · Paga %s" % [d.get("text", ""), d.get("levels", "?"), premio], [
+				["Tomar el contrato", func() -> void:
+					con.tomar(String(d["id"]))
+					_volver("Contrato tomado. El tablón no espera para siempre.")],
+				["Volver", _volver]])])
 	return ops

@@ -1,0 +1,41 @@
+{
+	"tipo": "panel",
+	"capa": "ventana",
+	"posicion": "centro",
+	"movible": true,
+	"cerrar_con_esc": true,
+	"hijos": [
+		{"tipo": "horizontal", "hijos": [
+			{"tipo": "texto", "texto": "DIARIO", "estilo": "titulo"},
+			{"tipo": "espacio", "expandir": true},
+			{"tipo": "boton", "texto": "X", "accion": "ui:cerrar", "tooltip": "Cerrar (J o Esc)"}
+		]},
+		{"tipo": "pestanas", "seleccion": "@diario.pestana", "ancho": 560, "alto": 460, "paginas": [
+			{"titulo": "Misión", "hijos": [
+				{"tipo": "texto", "texto": "{diario.mision_titulo}", "estilo": "titulo", "tam": 18},
+				{"tipo": "texto", "texto": "{diario.mision_texto}", "ajustar": true, "tamano": [540, 0]},
+				{"tipo": "texto", "texto": "{diario.mision_avance}", "estilo": "tenue"}
+			]},
+			{"titulo": "Contrato", "hijos": [
+				{"tipo": "texto", "texto": "{diario.contrato_titulo}", "estilo": "titulo", "tam": 18},
+				{"tipo": "texto", "texto": "{diario.contrato_texto}", "ajustar": true, "tamano": [540, 0]},
+				{"tipo": "texto", "texto": "{diario.contrato_avance}", "estilo": "tenue"}
+			]},
+			{"titulo": "Historia", "hijos": [
+				{"tipo": "texto", "texto": "(todavía no has cumplido ninguna misión)", "estilo": "tenue", "visible": "@!diario.historia"},
+				{"tipo": "lista", "ancho": 540, "alto": 420, "separacion": 10, "repetir": "@diario.historia", "como": "h", "elemento":
+					{"tipo": "vertical", "hijos": [
+						{"tipo": "texto", "texto": "{h.titulo}", "tam": 15, "color": "#e0a050"},
+						{"tipo": "texto", "texto": "{h.texto}", "ajustar": true, "tamano": [520, 0], "tam": 13}
+					]}
+				}
+			]},
+			{"titulo": "Custodia", "hijos": [
+				{"tipo": "texto", "texto": "(la voz todavía no te ha hablado)", "estilo": "tenue", "visible": "@!diario.voces"},
+				{"tipo": "lista", "ancho": 540, "alto": 420, "separacion": 8, "repetir": "@diario.voces", "como": "v", "elemento":
+					{"tipo": "texto", "texto": "«{v.texto}»", "ajustar": true, "tamano": [520, 0], "tam": 14, "color": "#bff4ff"}
+				}
+			]}
+		]}
+	]
+}

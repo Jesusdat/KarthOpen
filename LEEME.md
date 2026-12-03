@@ -22,6 +22,7 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 | 1 a 4 | Habilidades de la clase (las que cargan se lanzan al soltar) |
 | E | Hablar con NPC / recoger botín |
 | Esc | Pausa (continuar, guardar, cargar, salir) |
+| J | Diario (misión, contrato, historia y lo que dijo Custodia) |
 | I o Tab | Mochila (arrastra para equipar, clic para usar, clic derecho = opciones) |
 | Rueda | Acercar / alejar la cámara |
 
@@ -77,6 +78,8 @@ con el addon): cuando los tengas, se pueden colgar como piezas (`piezas` del cat
 - **Intendente**: las misiones de los Colonos (las de Karth, en orden) y la tienda.
 - **Médica Varga**: te cura por créditos (cobra más con Sincronía alta).
 - **Herrero Dovak**: compra lo que te sobra.
+- **Tablón de contratos**: los contratos de Karth, repetibles, uno a la vez (solo los que se
+  pueden hacer con las criaturas que ya existen).
 - **Nodo de Custodia**: con los Ecos compras implantes de Custodia; cada uno sube tu Sincronía
   (el prototipo de Karth: los Ecos reemplazan a la XP y suben tu nivel de Eco).
 

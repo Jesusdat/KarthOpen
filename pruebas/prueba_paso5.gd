@@ -85,7 +85,7 @@ func _correr() -> void:
 	_ok(Partida.misiones.lista.size() >= 6, "carga la cadena de misiones de los Colonos (%d)" % Partida.misiones.lista.size())
 
 	# --- NPC en la colonia
-	_ok(get_tree().get_nodes_in_group("npcs").size() == 4, "hay 4 NPC en la colonia")
+	_ok(get_tree().get_nodes_in_group("npcs").size() == 5, "hay 5 NPC en la colonia (con el tablón)")
 	var intendente := _npc("intendente")
 	jugador.global_position = intendente.global_position + Vector3(1.2, 0.5, 0)
 	await _esperar(5)

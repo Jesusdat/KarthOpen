@@ -156,6 +156,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241, 0, 243)
 script = ExtResource("9_npc")
 id = "nodo"
 
+[node name="Tablon" type="Node3D" parent="NPCs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 272, 0, 255)
+script = ExtResource("9_npc")
+id = "tablon"
+
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")
 jugador = NodePath("../Jugador")
