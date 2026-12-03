@@ -24,6 +24,8 @@ var dialogo: DialogoUI
 var bando := "colonos"
 var _ventana_abierta_antes := false
 var _t_voz := 0.0
+var _t_guia := 0.0
+var _guia: Array = []
 
 
 func _ready() -> void:
@@ -90,9 +92,14 @@ func _process(delta: float) -> void:
 		if _t_voz <= 0.0:
 			UIBuilder.estado.fusionar("voz", {"visible": false})
 	var partes: Array[String] = []
-	for r in [Partida.misiones.resumen(jugador.ficha), Partida.contratos.resumen(jugador.ficha)]:
-		if r != "":
-			partes.append(r)
+	_t_guia -= delta
+	if _t_guia <= 0.0:
+		_t_guia = 0.4
+		_guia = [_indicar_mision(), _indicar_contrato()]
+	var resumenes := [Partida.misiones.resumen(jugador.ficha), Partida.contratos.resumen(jugador.ficha)]
+	for i in resumenes.size():
+		if resumenes[i] != "":
+			partes.append(resumenes[i] + ("\n» " + _guia[i] if _guia.size() > i and _guia[i] != "" else ""))
 	var resumen := "\n\n".join(partes)
 	UIBuilder.estado.fusionar("mision", {"visible": resumen != "", "texto": resumen})
 
@@ -280,6 +287,23 @@ func mostrar_voz(texto: String) -> void:
 		return
 	UIBuilder.estado.fusionar("voz", {"visible": true, "texto": texto, "quien": Partida.nombre_voz()})
 	_t_voz = clampf(texto.length() * 0.06, 4.0, 12.0)
+
+
+## Hacia dónde ir (GuiaMundo) para la misión y el contrato.
+func _indicar_mision() -> String:
+	var m := Partida.misiones.actual()
+	if m.is_empty() or not Partida.misiones.aceptada or jugador.camara == null:
+		return ""
+	return GuiaMundo.indicacion(get_tree(), jugador, jugador.camara.base_plana(), {"tipo": String(m.get("type", "kill")),
+			"target": String(m.get("target", "")), "listo": Partida.misiones.lista_para_entregar(jugador.ficha), "entregar": "intendente"})
+
+
+func _indicar_contrato() -> String:
+	var c := Partida.contratos.actual()
+	if c.is_empty() or jugador.camara == null:
+		return ""
+	return GuiaMundo.indicacion(get_tree(), jugador, jugador.camara.base_plana(), {"tipo": String(c.get("type", "kill")),
+			"target": String(c.get("target", "")), "listo": Partida.contratos.listo(jugador.ficha), "entregar": "tablon"})
 
 
 func _publicar_partida() -> void:

@@ -151,3 +151,5 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 11. ✅ Bando de los Antiguos: El Santuario Velado, Excavadores, Ascuas, Vigías, Blindados y el Comandante.
 12. ✅ Mundo conectado: Colmena ↔ Colonia ↔ Ruinas ↔ Santuario; Drones y Granaderos en la Colmena y el
     Heraldo del Silencio (jefe) en el rincón noreste de las Ruinas. Las 16 misiones de cada bando se pueden hacer.
+13. ✅ Guía en el HUD: bajo la misión y el contrato, hacia dónde ir (flecha según la cámara y metros):
+    la guarida más cercana, el arco hacia la región donde está, o a quién entregar.
