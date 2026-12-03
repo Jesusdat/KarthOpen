@@ -1,0 +1,19 @@
+{
+	"tipo": "panel",
+	"capa": "modal",
+	"posicion": "centro",
+	"cerrar_con_esc": false,
+	"hijos": [
+		{"tipo": "texto", "texto": "Elige tu bando", "estilo": "titulo", "tam": 26, "alinear": "centro"},
+		{"tipo": "horizontal", "separacion": 14, "repetir": "@bandos.lista", "como": "b", "elemento":
+			{"tipo": "panel", "tamano": [290, 300], "hijos": [
+				{"tipo": "texto", "texto": "{b.nombre}", "estilo": "titulo", "tam": 20, "alinear": "centro"},
+				{"tipo": "texto", "texto": "{b.desc}", "ajustar": true, "tamano": [260, 0]},
+				{"tipo": "espacio", "expandir_v": true},
+				{"tipo": "texto", "texto": "{b.nota}", "estilo": "tenue", "tam": 12, "ajustar": true, "tamano": [260, 0]},
+				{"tipo": "boton", "texto": "{b.boton}", "accion": "bando", "datos": {"id": "@b.id"}, "deshabilitado": "@b.cerrado"}
+			]}
+		},
+		{"tipo": "boton", "texto": "Volver", "accion": "volver"}
+	]
+}

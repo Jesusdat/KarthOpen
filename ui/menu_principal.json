@@ -1,0 +1,16 @@
+{
+	"tipo": "panel",
+	"capa": "modal",
+	"posicion": "centro",
+	"cerrar_con_esc": false,
+	"separacion": 10,
+	"hijos": [
+		{"tipo": "texto", "texto": "KARTH", "estilo": "titulo", "tam": 54, "alinear": "centro"},
+		{"tipo": "texto", "texto": "Mundo abierto", "estilo": "tenue", "tam": 16, "alinear": "centro"},
+		{"tipo": "espacio", "tamano": [0, 12]},
+		{"tipo": "boton", "texto": "Continuar", "accion": "continuar", "visible": "@menu.hay_partida", "tamano": [300, 44]},
+		{"tipo": "texto", "texto": "{menu.partida}", "estilo": "tenue", "tam": 12, "alinear": "centro", "visible": "@menu.hay_partida"},
+		{"tipo": "boton", "texto": "Nueva partida", "accion": "nueva", "tamano": [300, 44]},
+		{"tipo": "boton", "texto": "Salir", "accion": "salir", "tamano": [300, 44]}
+	]
+}

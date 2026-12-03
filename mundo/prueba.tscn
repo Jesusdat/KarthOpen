@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://mundo/prueba.gd" id="1_prueba"]
 [ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://modelos/colono.glb" id="6_colono"]
 [ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
 [ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
+[ext_resource type="Script" path="res://mundo/npc.gd" id="9_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
 sky_top_color = Color(0.32, 0.36, 0.45, 1)
@@ -109,6 +110,51 @@ script = ExtResource("7_guarida")
 cantidad = 4
 radio = 10.0
 reaparicion = 30.0
+[node name="GuaridaCorredores" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310, 0, 175)
+script = ExtResource("7_guarida")
+tipo = "corredor"
+cantidad = 3
+radio = 10.0
+reaparicion = 30.0
+
+[node name="GuaridaEscupidores" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425, 0, 315)
+script = ExtResource("7_guarida")
+tipo = "escupidor"
+cantidad = 3
+radio = 10.0
+reaparicion = 35.0
+
+[node name="GuaridaGuardian" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 445, 0, 245)
+script = ExtResource("7_guarida")
+tipo = "guardian"
+cantidad = 1
+radio = 1.0
+reaparicion = 180.0
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="Intendente" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 263, 0, 247)
+script = ExtResource("9_npc")
+
+[node name="Medica" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 247, 0, 263)
+script = ExtResource("9_npc")
+id = "medico"
+
+[node name="Herrero" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 267, 0, 266)
+script = ExtResource("9_npc")
+id = "herrero"
+
+[node name="NodoCustodia" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241, 0, 243)
+script = ExtResource("9_npc")
+id = "nodo"
+
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")
 jugador = NodePath("../Jugador")

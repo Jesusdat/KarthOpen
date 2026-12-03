@@ -54,8 +54,12 @@ func _correr() -> void:
 			c.queue_free()
 		g.queue_free()
 
-	# --- elegir clase (la ventana)
-	_ok(UIBuilder.obtener(Interfaz.ELEGIR_CLASE) != null, "al empezar se pide elegir clase")
+	# --- elegir clase (la ventana): menú principal → bando Colonos → clase
+	_ok(UIBuilder.obtener(Interfaz.MENU) != null, "al empezar sale el menú principal")
+	UIBuilder.cerrar_todo()
+	interfaz.nueva_partida("colonos")
+	await _esperar(2)
+	_ok(UIBuilder.obtener(Interfaz.ELEGIR_CLASE) != null, "nueva partida pide elegir clase")
 	var lista: Array = UIBuilder.estado.leer("clases.lista")
 	_ok(lista.size() == 3, "hay 3 clases de los colonos (%d)" % lista.size())
 	UIBuilder.obtener(Interfaz.ELEGIR_CLASE).accion.emit("clase", {"id": "soldado"})
@@ -192,7 +196,7 @@ func _correr() -> void:
 	await _esperar(2)
 	presa.recibir_golpe({"dano": 50.0, "origen": jugador})
 	await _esperar(5)
-	var botines := get_tree().get_nodes_in_group("interactuables")
+	var botines := get_tree().get_nodes_in_group("interactuables").filter(func(n): return n is Botin)
 	_ok(botines.size() == 1 and (botines[0] as Botin).item == "Fragmento de cristal", "el nidal suelta su botín")
 	jugador.global_position = (botines[0] as Node3D).global_position + Vector3(0.8, 0.3, 0)
 	await _esperar(5)

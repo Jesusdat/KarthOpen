@@ -44,6 +44,10 @@ var _marca := 1.0                # recibe × este daño
 var _t_marca := 0.0
 var _sangrados: Array = []       # [{"dps", "t"}]
 var _t_tic := 0.0
+var _punto_area := Vector3.ZERO   # dónde cae un ataque de área
+var _marca_area: MeshInstance3D   # círculo rojo de aviso
+var es_jefe := false
+var invocador: Node = null       # quien la invocó (el Guardián)
 
 
 ## Prepara la criatura desde los datos. Llamar antes de añadirla al árbol.
@@ -59,6 +63,7 @@ func configurar(tipo_criatura: String, punto_guarida: Vector3) -> void:
 	aguante = aguante_max
 	radio_golpe = float(_d.get("radio", 0.6))
 	alto_golpe = float(_d.get("alto", 1.1))
+	es_jefe = bool(_d.get("jefe", false))
 	_ataques.clear()
 	for a in _d.get("ataques", []):
 		_ataques.append({"nombre": String(a), "datos": DatosCfg.seccion(DATOS, String(a))})
@@ -151,9 +156,27 @@ func _persigue(delta: float) -> void:
 		_ataque = ataque
 		_dir_ataque = hacia.normalized() if dist > 0.01 else -global_basis.z
 		_cambiar(Estado.PREPARA)
+		var tipo_ataque := String(ataque["datos"].get("tipo", "cuerpo"))
+		if tipo_ataque == "area_objetivo":
+			_punto_area = _objetivo.global_position
+			_mostrar_marca(_punto_area, float(ataque["datos"].get("radio", 2.5)))
+		elif tipo_ataque == "nova":
+			_punto_area = global_position
+			_mostrar_marca(_punto_area, float(ataque["datos"].get("radio", 4.0)))
 		Efectos.sonido("aviso", global_position + Vector3.UP)
 		return
 	var dir := hacia.normalized() + _separacion() * 0.6
+	var preferida := float(_d.get("distancia_preferida", 0.0))
+	if preferida > 0.0 and dist < preferida:
+		# le gusta pelear de lejos: se aleja de frente al jugador
+		if dist < preferida * 0.6:
+			_caminar_hacia(-hacia.normalized(), float(_d.get("velocidad", 3.4)) * 0.8, delta)
+			_mirar(hacia.normalized(), delta, float(_d.get("giro", 8.0)) * 2.0)
+		else:
+			_frenar(delta)
+			_mirar(hacia.normalized(), delta, float(_d.get("giro", 8.0)))
+		_anim("caminar", 0.8)
+		return
 	_caminar_hacia(dir.normalized(), float(_d.get("velocidad", 3.4)), delta)
 	_anim("caminar", 1.3)
 
@@ -171,8 +194,18 @@ func _prepara(delta: float) -> void:
 	_mirar(_dir_ataque, delta, 3.0)
 	if _modelo:
 		_modelo.congelar("atacar", 0.33 * clampf(_t / prep, 0.0, 1.0))
+	if _marca_area:
+		var k := clampf(_t / prep, 0.0, 1.0)
+		(_marca_area.material_override as StandardMaterial3D).albedo_color.a = 0.15 + 0.35 * k
 	if _t >= prep:
 		_ya_golpeados.clear()
+		var tipo_ataque := String(a.get("tipo", "cuerpo"))
+		if tipo_ataque != "cuerpo":
+			_cambiar(Estado.ATACA)
+			_ataque_especial(tipo_ataque, a)
+			if _modelo:
+				_modelo.reproducir("atacar", 2.0, true)
+			return
 		var avance := float(a.get("avance", 3.0))
 		velocity.x = _dir_ataque.x * avance
 		velocity.z = _dir_ataque.z * avance
@@ -185,6 +218,12 @@ func _prepara(delta: float) -> void:
 
 func _ataca(delta: float) -> void:
 	var a: Dictionary = _ataque["datos"]
+	if String(a.get("tipo", "cuerpo")) != "cuerpo":
+		_frenar(delta)
+		if _t >= float(a.get("activo", 0.2)):
+			_esperas[_ataque["nombre"]] = float(a.get("espera", 0.0))
+			_cambiar(Estado.RECUPERA)
+		return
 	if not a.has("salto"):
 		velocity.x = move_toward(velocity.x, 0, 10 * delta)
 		velocity.z = move_toward(velocity.z, 0, 10 * delta)
@@ -206,6 +245,69 @@ func _ataca(delta: float) -> void:
 	if _t >= float(a.get("activo", 0.15)) and (is_on_floor() or _t > 1.5):
 		_esperas[_ataque["nombre"]] = float(a.get("espera", 0.0))
 		_cambiar(Estado.RECUPERA)
+
+
+## Ataques que no son cuerpo a cuerpo: "area_objetivo" (cae donde estabas), "nova"
+## (alrededor de la criatura) e "invocar" (llama criaturas).
+func _ataque_especial(tipo_ataque: String, a: Dictionary) -> void:
+	_quitar_marca()
+	match tipo_ataque:
+		"area_objetivo", "nova":
+			var golpe := {"dano": float(a.get("dano", 10.0)), "aturdir": 0.0, "empuje": 6.0,
+					"origen": self, "fuerte": true}
+			var centro := _punto_area + Vector3.UP * 0.6
+			# radio del área: se mide al eje del jugador, así que no se suma su ancho
+			var res := Golpe.aplicar_en_area(get_tree(), "jugador", centro, float(a.get("radio", 2.5)) - 0.35, golpe, {})
+			Efectos.efecto("muerte_enjambre", _punto_area + Vector3.UP * 0.3)
+			Efectos.sonido("golpe_enjambre", _punto_area)
+			if tipo_ataque == "nova":
+				Efectos.sacudir.emit(0.35)
+			for r in res:
+				if r["resultado"] in ["dano", "muerto"]:
+					Efectos.efecto("golpe_enjambre", r["punto"])
+		"invocar":
+			var vivas := 0
+			for n in get_tree().get_nodes_in_group("criaturas"):
+				if n.get("invocador") == self and n.get("vivo"):
+					vivas += 1
+			var tipo_c := String(a.get("criatura", "nidal"))
+			for i in maxi(int(a.get("cantidad", 3)) - vivas, 0):
+				var c := Criatura.new()
+				c.configurar(tipo_c, guarida)
+				c.invocador = self
+				get_parent().add_child(c)
+				var ang := TAU * i / 3.0 + randf()
+				c.global_position = global_position + Vector3(cos(ang), 0.5, sin(ang)) * (radio_golpe + 2.0)
+				Efectos.efecto("muerte_enjambre", c.global_position)
+			Efectos.sonido("aviso", global_position)
+
+
+func _mostrar_marca(punto: Vector3, radio: float) -> void:
+	_quitar_marca()
+	_marca_area = MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.top_radius = radio
+	cil.bottom_radius = radio
+	cil.height = 0.06
+	_marca_area.mesh = cil
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.15, 0.1, 0.15)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_marca_area.material_override = mat
+	_marca_area.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marca_area.top_level = true
+	add_child(_marca_area)
+	var terreno := get_tree().get_first_node_in_group("terreno") as TerrenoKarth
+	var y := terreno.altura_en(punto.x, punto.z) if terreno else punto.y
+	_marca_area.global_position = Vector3(punto.x, y + 0.08, punto.z)
+
+
+func _quitar_marca() -> void:
+	if _marca_area and is_instance_valid(_marca_area):
+		_marca_area.queue_free()
+	_marca_area = null
 
 
 func _recupera(delta: float) -> void:
@@ -267,6 +369,7 @@ func recibir_golpe(golpe: Dictionary) -> String:
 		_cambiar(Estado.PERSIGUE)
 	aguante -= float(golpe.get("aturdir", 0.0))
 	if aguante <= 0.0 and estado != Estado.ATURDIDA:
+		_quitar_marca()
 		_cambiar(Estado.ATURDIDA)
 		Efectos.numero("¡Aturdido!", global_position + Vector3.UP * (alto_golpe + 0.6), Color(1, 0.85, 0.3))
 	return "dano"
@@ -336,10 +439,13 @@ func _morir(empuje: Vector3) -> void:
 	velocity = empuje * 1.5 + Vector3.UP * 2.0
 	_cambiar(Estado.MUERTA)
 	collision_layer = 0
+	_quitar_marca()
 	_soltar_botin()
 	Efectos.sonido("muerte_enjambre", global_position)
 	Efectos.efecto("muerte_enjambre", global_position + Vector3.UP * 0.5)
 	murio.emit(self)
+	if invocador == null:
+		Partida.registrar_baja(self)
 	if _modelo:
 		_modelo.reproducir("quieto", 0.0)
 		var t := create_tween()

@@ -16,6 +16,7 @@ var nivel := 1
 var inventario := {}                  # objeto -> cantidad
 var equipo := {}                      # ranura -> objeto ("" = vacía)
 var capacidad := 30
+var implantes: Array = []             # implantes de Custodia (ids de SincroniaKarth.MEJORAS)
 
 
 func _init() -> void:
@@ -56,12 +57,21 @@ func habilidades() -> Array:
 
 # ================================================================ cifras
 
-## Suma de un atributo en todo el equipo puesto ("hp", "damage", "energy", "speed"...).
+## Suma de un atributo en todo el equipo puesto ("hp", "damage", "energy", "speed"...)
+## más los implantes de Custodia (en ellos "regen" es vida por segundo).
 func del_equipo(atributo: String) -> float:
 	var total := 0.0
 	for r in equipo:
 		if equipo[r] != "":
 			total += float(Objetos.datos(equipo[r]).get(atributo, 0))
+	return total + de_implantes(atributo)
+
+
+func de_implantes(atributo: String) -> float:
+	var total := 0.0
+	for id in implantes:
+		var m: Dictionary = SincroniaKarth.MEJORAS.get(id, {})
+		total += float(m.get("stats", {}).get(atributo, 0))
 	return total
 
 
@@ -82,7 +92,7 @@ func regen_energia() -> float:
 
 
 func regen_vida() -> float:
-	return float(DatosCfg.valor(PROGRESION, "jugador", "regen_vida", 0.0)) + float(datos_clase().get("regen_vida", 0))
+	return float(DatosCfg.valor(PROGRESION, "jugador", "regen_vida", 0.0)) + float(datos_clase().get("regen_vida", 0)) + de_implantes("regen")
 
 
 ## Daño que se suma a cada golpe cuerpo a cuerpo (clase + equipo, convertido).
@@ -196,7 +206,10 @@ func desde_diccionario(d: Dictionary) -> void:
 	clase = String(d.get("clase", clase))
 	faccion = String(datos_clase().get("faction", "colonos"))
 	nivel = int(d.get("nivel", 1))
-	inventario = d.get("inventario", {}).duplicate()
+	inventario.clear()
+	var inv: Dictionary = d.get("inventario", {})
+	for item in inv:
+		inventario[String(item)] = int(inv[item])
 	for r in Objetos.RANURAS:
 		equipo[r] = String(d.get("equipo", {}).get(r, ""))
 	cambio.emit()

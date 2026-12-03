@@ -5,7 +5,7 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 
 ## Abrir y probar
 1. Abre la carpeta en Godot 4.7.2 (la primera vez importa los recursos; tarda un poco).
-2. F5 abre `mundo/prueba.tscn` y te pide elegir clase (Soldado, Ingeniero o Explorador).
+2. F5 abre `mundo/prueba.tscn`: menú principal (Continuar / Nueva partida) → bando → clase.
 
 | Control | Acción |
 |---|---|
@@ -19,10 +19,10 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 | Clic derecho | Bloquear (cobra estamina; si se acaba, te rompen la guardia) |
 | Q / clic de la rueda | Fijar al enemigo (otra vez = soltar) |
 | 1 a 4 | Habilidades de la clase (las que cargan se lanzan al soltar) |
-| E | Recoger botín |
+| E | Hablar con NPC / recoger botín |
+| Esc | Pausa (continuar, guardar, cargar, salir) |
 | I o Tab | Mochila (arrastra para equipar, clic para usar, clic derecho = opciones) |
 | Rueda | Acercar / alejar la cámara |
-| Esc | Soltar el ratón (clic para volver) |
 
 ## Dónde está cada cosa
 - `datos/movimiento.cfg` — velocidades, salto, esquiva, estamina y cámara.
@@ -30,6 +30,8 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `datos/controles.cfg` — teclas y botones.
 - `datos/combate.cfg` — daño, tiempos y costos de los ataques, bloqueo, fijar y la "sensación" (pausa al golpear, sacudida).
 - `datos/criaturas.cfg` — criaturas en 3D (vida, aguante, velocidad, visión), sus ataques y su botín.
+- `datos/npcs.cfg`, `datos/bandos.cfg` — personajes de la colonia y los tres bandos.
+- `datos/misiones_colonos.cfg` — las misiones de Karth.
 - `datos/progresion.cfg` — cómo se convierten los números de Karth (casillas a metros, daño de clase y equipo) y con qué empiezas.
 - `datos/clases.cfg`, `habilidades.cfg`, `objetos.cfg` — los mismos de Karth.
 - `mundo/terreno/` — terreno propio por bloques (malla + colisión), sus datos de región y su shader.
@@ -43,8 +45,22 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `combate/habilidades_3d.gd` — las habilidades de Karth en 3D (apunta, forma, efectos, carga).
 - `mundo/botin.gd` — objetos tirados que se recogen con E.
 - `ui/interfaz.gd` y `ui/mochila_ui.gd` — HUD, elegir clase y la mochila de Karth.
+- `nucleo/partida.gd` — créditos, Ecos, Sincronía, implantes, misiones y guardado.
+- `nucleo/misiones.gd`, `nucleo/sincronia_karth.gd` — misiones y la Sincronía de Karth.
+- `mundo/npc.gd`, `ui/dialogo_ui.gd` — personajes y sus diálogos.
 - `nucleo/efectos.gd` — sonidos, efectos, números de daño, pausa al golpear.
 - `ui/` — HUD (vida y estamina), barra del enemigo y aviso de "Has caído".
+
+## En la colonia
+- **Intendente**: las misiones de los Colonos (las de Karth, en orden) y la tienda.
+- **Médica Varga**: te cura por créditos (cobra más con Sincronía alta).
+- **Herrero Dovak**: compra lo que te sobra.
+- **Nodo de Custodia**: con los Ecos compras implantes de Custodia; cada uno sube tu Sincronía
+  (el prototipo de Karth: los Ecos reemplazan a la XP y suben tu nivel de Eco).
+
+Las misiones 000 a 005 se pueden hacer en la Colonia (Nidales, Corredores, Escupidores y el
+Guardián de Nidal en las Grietas). Las siguientes llevan a regiones que todavía no existen.
+La partida se guarda sola al entregar una misión y al salir desde la pausa.
 
 ## Editor de terreno
 Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock derecho):
@@ -69,4 +85,4 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 2. ✅ Combate cuerpo a cuerpo (ligero, pesado, bloqueo, fijar objetivo) contra Nidales 3D.
 3. ✅ Clases, habilidades y objetos desde los .cfg de Karth; mochila con UIBuilder; botín.
 4. ✅ Editor de terreno propio (subir, bajar, aplanar, suavizar, pintar, colocar props) y la primera región (Colonia).
-5. Misiones, NPC, elección de bando, Sincronía con la IA, guardado.
+5. ✅ Misiones, NPC, elección de bando, Sincronía con la IA, guardado.

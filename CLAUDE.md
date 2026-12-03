@@ -24,6 +24,12 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - Personaje: `Ficha` (clase, inventario, equipo y cifras) dentro del `Jugador`; las habilidades
   de Karth se ejecutan con `Habilidades3D` (casillas → metros con `datos/progresion.cfg`).
 - Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
+- Partida (bando, créditos, Ecos, Sincronía, implantes, misiones, guardado en
+  `user://karth_open_partida.json`) en el autoload `Partida`. La Sincronía usa la copia de
+  `sincronia.gd` de Karth (`nucleo/sincronia_karth.gd`, clase `SincroniaKarth`).
+- Misiones de `datos/misiones_<bando>.cfg` (`Misiones`); NPC de `datos/npcs.cfg` (`NPC`,
+  roles intendente/medico/herrero/nodo) con diálogo en `ui/dialogo_ui.gd`.
+- Criaturas: ataques "cuerpo" (por defecto), "area_objetivo", "nova" e "invocar" (criaturas.cfg).
 - Sonidos y efectos con el autoload `Efectos` (SfxBanco + FxBanco del kit, datos de Karth).
 - Terreno propio (`mundo/terreno/terreno_karth.gd`), sin Terrain3D. Cada región guarda alturas,
   pintura (4 capas) y props en un `DatosRegion` (`mundo/regiones/<region>/terreno.res`).
@@ -33,7 +39,7 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 
 ## Pruebas
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
-  3 (clases, habilidades, objetos, mochila, botín) y 4 (terreno y pinceles del editor)
-  — deben terminar en "TODO BIEN".
+  3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
+  5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) — deben terminar en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

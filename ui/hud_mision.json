@@ -1,0 +1,11 @@
+{
+	"tipo": "vertical",
+	"capa": "hud",
+	"posicion": "der",
+	"margen": 24,
+	"visible": "@mision.visible",
+	"hijos": [
+		{"tipo": "texto", "texto": "Misión", "estilo": "tenue", "tam": 12},
+		{"tipo": "texto", "texto": "{mision.texto}", "tam": 15, "ajustar": true, "tamano": [300, 0]}
+	]
+}

@@ -1,49 +1,138 @@
 class_name Interfaz
 extends Node
-## Interfaz del jugador: abre el HUD, la elección de clase al empezar y la mochila (I),
-## y maneja el ratón (libre con ventanas abiertas, capturado al jugar).
-## Usa el tema y los colores de rareza de Karth.
+## Interfaz del jugador: menú principal (continuar / nueva partida), elegir bando y clase,
+## HUD, mochila (I), diálogos con NPC, pausa (Esc) y el ratón (libre con ventanas
+## abiertas, capturado al jugar). Usa el tema y los colores de rareza de Karth.
 
 const HUD := ["res://ui/hud.json", "res://ui/hud_objetivo.json", "res://ui/hud_habilidades.json",
-		"res://ui/hud_interaccion.json", "res://ui/aviso.json", "res://ui/hud_ayuda.json"]
+		"res://ui/hud_interaccion.json", "res://ui/aviso.json", "res://ui/hud_ayuda.json",
+		"res://ui/hud_mision.json", "res://ui/hud_voz.json"]
+const MENU := "res://ui/menu_principal.json"
+const ELEGIR_BANDO := "res://ui/elegir_bando.json"
 const ELEGIR_CLASE := "res://ui/elegir_clase.json"
+const PAUSA := "res://ui/pausa.json"
 const CLASES := "res://datos/clases.cfg"
+const BANDOS := "res://datos/bandos.cfg"
 
 @export var jugador: Jugador
-## Clase con la que empieza sin preguntar (vacío = muestra la elección).
+## Clase con la que empieza sin menú (vacío = muestra el menú principal).
 @export var clase_inicial := ""
-@export var bando := "colonos"
 
 var mochila: MochilaUI
+var dialogo: DialogoUI
+var bando := "colonos"
 var _ventana_abierta_antes := false
+var _t_voz := 0.0
 
 
 func _ready() -> void:
+	add_to_group("interfaz")
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_tema()
-	for clave in ["objetivo", "aviso", "interaccion"]:
+	for clave in ["objetivo", "aviso", "interaccion", "mision", "voz"]:
 		UIBuilder.estado.fusionar(clave, {"visible": false, "texto": ""})
 	for h in HUD:
 		UIBuilder.abrir(h)
 	mochila = MochilaUI.new(jugador)
+	dialogo = DialogoUI.new(jugador)
+	Partida.usar_jugador(jugador)
+	Partida.cambio.connect(_publicar_partida)
+	Partida.voz.connect(mostrar_voz)
+	jugador.ficha.cambio.connect(_publicar_partida)
+	_publicar_partida()
 	if clase_inicial != "":
+		Partida.nueva(bando)
 		jugador.elegir_clase(clase_inicial)
 	else:
-		mostrar_elegir_clase()
+		mostrar_menu()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento.is_action_pressed("mochila") and jugador.ficha.clase != "":
-		mochila.alternar()
-		_actualizar_raton()
+	if evento.is_action_pressed("mochila") and jugador.ficha.clase != "" and not get_tree().paused:
+		if not dialogo.abierto():
+			mochila.alternar()
+			_actualizar_raton()
+		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("soltar_raton"):
+		# Esc: si no hay ventanas (UIBuilder ya cerró la de arriba), pausa
+		if UIBuilder.obtener(PAUSA):
+			reanudar()
+		elif not UIBuilder.hay_ventanas() and not UIBuilder.hay_modal() and jugador.ficha.clase != "":
+			pausar()
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# si una ventana se cerró (X, Esc), el ratón vuelve al juego
 	var hay := UIBuilder.hay_ventanas() or UIBuilder.hay_modal()
 	if not hay and _ventana_abierta_antes and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_ventana_abierta_antes = hay
+	if _t_voz > 0.0:
+		_t_voz -= delta
+		if _t_voz <= 0.0:
+			UIBuilder.estado.fusionar("voz", {"visible": false})
+	var resumen := Partida.misiones.resumen(jugador.ficha)
+	UIBuilder.estado.fusionar("mision", {"visible": resumen != "", "texto": resumen})
+
+
+# ================================================================ menú y partida nueva
+
+func mostrar_menu() -> void:
+	UIBuilder.cerrar_todo()
+	var hay := Partida.hay_guardado()
+	var texto := ""
+	if hay:
+		var d = JSON.parse_string(FileAccess.get_file_as_string(Partida.RUTA))
+		if d is Dictionary:
+			var f: Dictionary = d.get("ficha", {})
+			texto = "%s · %s" % [String(DatosCfg.valor(CLASES, String(f.get("clase", "")), "name", "")), String(d.get("fecha", "")).replace("T", " ")]
+	UIBuilder.estado.fusionar("menu", {"hay_partida": hay, "partida": texto})
+	var v := UIBuilder.abrir(MENU)
+	v.accion.connect(_al_menu.bind(v))
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _al_menu(nombre: String, _d: Dictionary, v: Control) -> void:
+	match nombre:
+		"continuar":
+			if Partida.cargar():
+				v.cerrar()
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		"nueva":
+			v.cerrar()
+			mostrar_elegir_bando()
+		"salir":
+			get_tree().quit()
+
+
+func mostrar_elegir_bando() -> void:
+	var lista := []
+	var cfg := DatosCfg.archivo(BANDOS)
+	for id in cfg.get_sections():
+		var abierto := bool(cfg.get_value(id, "disponible", false))
+		lista.append({
+			"id": id, "nombre": String(cfg.get_value(id, "nombre", id)), "desc": String(cfg.get_value(id, "desc", "")),
+			"cerrado": not abierto, "boton": "Elegir" if abierto else "Próximamente",
+			"nota": "" if abierto else "Su región todavía no existe en Karth Open.",
+		})
+	UIBuilder.estado.fusionar("bandos", {"lista": lista})
+	var v := UIBuilder.abrir(ELEGIR_BANDO)
+	v.accion.connect(func(nombre: String, d: Dictionary) -> void:
+		if nombre == "bando":
+			v.cerrar()
+			nueva_partida(String(d.get("id", "colonos")))
+		elif nombre == "volver":
+			v.cerrar()
+			mostrar_menu())
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Empieza una partida del bando: después pide la clase.
+func nueva_partida(id_bando: String) -> void:
+	bando = id_bando
+	Partida.nueva(bando)
+	mostrar_elegir_clase()
 
 
 func mostrar_elegir_clase() -> void:
@@ -59,14 +148,76 @@ func mostrar_elegir_clase() -> void:
 			"id": id, "nombre": String(cfg.get_value(id, "name", id)),
 			"desc": String(cfg.get_value(id, "desc", "")), "habilidades": " · ".join(nombres),
 		})
-	UIBuilder.estado.fusionar("clases", {"lista": lista, "bando": "Bando: %s" % bando.capitalize()})
+	UIBuilder.estado.fusionar("clases", {"lista": lista, "bando": "Bando: %s" % String(DatosCfg.valor(BANDOS, bando, "nombre", bando))})
 	var v := UIBuilder.abrir(ELEGIR_CLASE)
 	v.accion.connect(func(nombre: String, d: Dictionary) -> void:
 		if nombre == "clase":
 			jugador.elegir_clase(String(d.get("id", "")))
+			Partida.usar_jugador(jugador)
 			v.cerrar()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			mostrar_voz("...¿Hay alguien ahí? La señal es débil. Busca al Intendente, colono. Y luego... búscame a mí."))
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# ================================================================ pausa
+
+func pausar() -> void:
+	get_tree().paused = true
+	UIBuilder.estado.fusionar("pausa", {
+		"sin_partida": not Partida.hay_guardado(),
+		"resumen": "%s · Nivel de Eco %d · %d créditos" % [jugador.ficha.nombre_clase(), Partida.nivel(), Partida.creditos],
+	})
+	var v := UIBuilder.abrir(PAUSA)
+	v.accion.connect(_al_pausa)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _al_pausa(nombre: String, _d: Dictionary) -> void:
+	match nombre:
+		"continuar":
+			reanudar()
+		"guardar":
+			Partida.guardar()
+			UIBuilder.estado.fusionar("pausa", {"sin_partida": false})
+		"cargar":
+			reanudar()
+			Partida.cargar()
+		"salir":
+			Partida.guardar()
+			get_tree().quit()
+
+
+func reanudar() -> void:
+	var v := UIBuilder.obtener(PAUSA)
+	if v:
+		v.cerrar()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# ================================================================ diálogos y voz
+
+func abrir_dialogo(npc: NPC) -> void:
+	if mochila.abierta():
+		mochila.alternar()
+	dialogo.abrir(npc)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Custodia habla: una caja arriba durante unos segundos.
+func mostrar_voz(texto: String) -> void:
+	if texto == "":
+		return
+	UIBuilder.estado.fusionar("voz", {"visible": true, "texto": texto})
+	_t_voz = clampf(texto.length() * 0.06, 4.0, 12.0)
+
+
+func _publicar_partida() -> void:
+	UIBuilder.estado.fusionar("partida", {
+		"linea": "%d cr · %d Ecos · Eco %d · Sincronía %d (%s)" % [Partida.creditos, Partida.ecos, Partida.nivel(),
+				Partida.sincronia, SincroniaKarth.nombre_umbral(Partida.umbral())],
+	})
 
 
 func _actualizar_raton() -> void:

@@ -1,0 +1,15 @@
+{
+	"tipo": "panel",
+	"capa": "modal",
+	"posicion": "centro",
+	"cerrar_con_esc": false,
+	"separacion": 10,
+	"hijos": [
+		{"tipo": "texto", "texto": "Pausa", "estilo": "titulo", "tam": 30, "alinear": "centro"},
+		{"tipo": "texto", "texto": "{pausa.resumen}", "estilo": "tenue", "tam": 13, "alinear": "centro", "ajustar": true, "tamano": [300, 0]},
+		{"tipo": "boton", "texto": "Continuar", "accion": "continuar", "tamano": [300, 42]},
+		{"tipo": "boton", "texto": "Guardar partida", "accion": "guardar", "tamano": [300, 42]},
+		{"tipo": "boton", "texto": "Cargar última partida", "accion": "cargar", "deshabilitado": "@pausa.sin_partida", "tamano": [300, 42]},
+		{"tipo": "boton", "texto": "Salir del juego", "accion": "salir", "tamano": [300, 42]}
+	]
+}

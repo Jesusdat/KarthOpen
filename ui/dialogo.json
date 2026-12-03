@@ -1,0 +1,67 @@
+{
+	"tipo": "panel",
+	"capa": "ventana",
+	"posicion": "abajo",
+	"margen": 120,
+	"separacion": 8,
+	"cerrar_con_esc": true,
+	"hijos": [
+		{
+			"tipo": "horizontal",
+			"hijos": [
+				{
+					"tipo": "texto",
+					"texto": "{dialogo.nombre}",
+					"estilo": "titulo",
+					"tam": 20
+				},
+				{
+					"tipo": "espacio",
+					"expandir": true
+				},
+				{
+					"tipo": "texto",
+					"texto": "{dialogo.creditos}",
+					"estilo": "tenue",
+					"tam": 13
+				},
+				{
+					"tipo": "boton",
+					"texto": "X",
+					"accion": "ui:cerrar",
+					"tooltip": "Cerrar (Esc)"
+				}
+			]
+		},
+		{
+			"tipo": "texto",
+			"texto": "{dialogo.texto}",
+			"ajustar": true,
+			"tamano": [
+				720,
+				0
+			],
+			"tam": 16
+		},
+		{
+			"tipo": "lista",
+			"ancho": 720,
+			"alto": 230,
+			"separacion": 4,
+			"repetir": "@dialogo.opciones",
+			"como": "o",
+			"elemento": {
+				"tipo": "boton",
+				"texto": "{o.texto}",
+				"accion": "opcion",
+				"datos": {
+					"id": "@o.id"
+				},
+				"tamano": [
+					700,
+					0
+				]
+			}
+		}
+	]
+}

@@ -11,6 +11,12 @@
 			"tam": 14
 		},
 		{
+			"tipo": "texto",
+			"texto": "{partida.linea}",
+			"estilo": "tenue",
+			"tam": 13
+		},
+		{
 			"tipo": "barra",
 			"tamano": [
 				320,
