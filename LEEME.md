@@ -40,7 +40,7 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `mundo/regiones/<region>/` — cada región: su escena y su `terreno.res` (alturas, pintura y props).
 - `mundo/region.gd`, `mundo/portal.gd` — región y arcos para viajar entre regiones.
 - `addons/editor_terreno/` — el editor de terreno (plugin).
-- `herramientas/regiones/crear_colonia.tscn`, `crear_ruinas.tscn` — crean desde cero la primera versión de cada región.
+- `herramientas/regiones/crear_colonia.tscn`, `crear_ruinas.tscn`, `crear_colmena.tscn` — crean desde cero la primera versión de cada región.
 - `jugador/` — jugador en tercera persona y cámara orbital.
 - `combate/golpe.gd` — cómo se reparten los golpes (lo usan jugador y criaturas).
 - `criaturas/` — criatura con IA, guarida que las repone y el modelo de piezas de Karth (`modelos/*.json`).
@@ -95,6 +95,17 @@ regiones que todavía no existen.
   Zánganos), al noreste la plaza de las ruinas (Centinelas y el **Nodo profundo**, con los
   implantes más fuertes de Custodia) y al norte el santuario del **Eco de las Ruinas** (jefe).
   El arco del sur regresa a la Colonia.
+- **La Colmena** (inicio de la Progenie): niebla verde. En el centro la colmena con el **Señor de
+  la Prole** (misiones), el **Simbionte** (cura) y el **Moldeador** (compra); al este el puesto y
+  las granjas de los colonos (Milicianos), en la loma del noreste Francotiradores y al sur el
+  fortín con Guardias y el **Capitán** (jefe que llama milicianos).
+
+## Bandos
+- **Colonos**: empiezan en la Colonia; te habla Custodia y subes la Sincronía.
+- **La Progenie**: empiezan en La Colmena con Bruto, Lanzador o Acechador, el catálogo de
+  apariencia de la Progenie (carne pálida o verdosa, crestas, quitina) y el Espolón injertado;
+  te habla **La Reina** y tu Sincronía se llama **Contaminación**.
+- **Los Antiguos**: próximamente.
 La partida se guarda sola al entregar una misión y al salir desde la pausa.
 
 ## Editor de terreno
@@ -121,3 +132,7 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 3. ✅ Clases, habilidades y objetos desde los .cfg de Karth; mochila con UIBuilder; botín.
 4. ✅ Editor de terreno propio (subir, bajar, aplanar, suavizar, pintar, colocar props) y la primera región (Colonia).
 5. ✅ Misiones, NPC, elección de bando, Sincronía con la IA, guardado.
+6. ✅ Creador de personajes con el cuerpo de MPFB2.
+7. ✅ Tablón de contratos y diario (J).
+8. ✅ Segunda región (Ruinas profundas) y viajes entre regiones.
+9. ✅ Bando de la Progenie: La Colmena y enemigos humanos.

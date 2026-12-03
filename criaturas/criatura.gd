@@ -32,7 +32,7 @@ var _t := 0.0                    # tiempo en el estado actual
 var _esperas := {}               # ataque -> segundos para poder repetirlo
 var _ya_golpeados := {}
 var _objetivo: Node3D
-var _modelo: ModeloPiezas
+var _modelo                       # ModeloPiezas o ModeloHumanoCriatura (mismos métodos)
 var _destino_ronda := Vector3.ZERO
 var _sin_golpes := 0.0
 var _dir_ataque := Vector3.FORWARD
@@ -81,7 +81,17 @@ func _ready() -> void:
 	col.shape = forma
 	col.position.y = forma.height * 0.5
 	add_child(col)
-	_modelo = ModeloPiezas.crear(String(_d.get("modelo", "res://modelos/nidal.json")), float(_d.get("escala", 1.9)))
+	var ruta_modelo := String(_d.get("modelo", "res://modelos/nidal.json"))
+	if ruta_modelo == "humano":
+		# humanos de MPFB2 con apariencia al azar; "apariencia" fija rasgos y colores
+		var cat := CuerpoHumano.catalogo()
+		var receta := RecetaApariencia.aleatoria(cat, _d.get("apariencia", {}), 0.5)
+		for seccion in ["formas", "colores"]:
+			for k in _d.get("apariencia", {}).get(seccion, {}):
+				receta[seccion][k] = _d["apariencia"][seccion][k]
+		_modelo = ModeloHumanoCriatura.crear(receta, "colonos", float(_d.get("escala", 1.0)))
+	else:
+		_modelo = ModeloPiezas.crear(ruta_modelo, float(_d.get("escala", 1.9)))
 	if _modelo:
 		_modelo.rotation_degrees.y = float(_d.get("giro_modelo", 180.0))
 		var pivote := Node3D.new()

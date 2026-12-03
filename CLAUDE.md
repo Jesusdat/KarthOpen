@@ -46,14 +46,22 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   el .res: no correrlo si ya se retocó a mano).
 - Regiones: cada una es una escena completa (`mundo/regiones/<region>/<region>.tscn`, script
   `Region`) con Terreno, Inicio, Jugador, Camara, Interfaz, guaridas, NPC, portales (`Portal`) y
-  entradas (Marker3D del grupo "entradas"). Viajar: `Partida.viajar(escena, entrada)` guarda todo
+  entradas (Marker3D del grupo "entradas"). Regiones: colonia (Colonos), ruinas y colmena (inicio de la
+  Progenie; `bandos.cfg` "region" dice dónde empieza cada bando, `Partida.nueva_en_region`). Viajar: `Partida.viajar(escena, entrada)` guarda todo
   en memoria y cambia de escena; el guardado recuerda la región ("escena").
 
 ## Pruebas
 - `godot --headless res://pruebas/prueba_pasoN.tscn` para N = 1 (movimiento), 2 (combate) y
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
-  personajes con MPFB2), 7 (contratos y diario) y 8 (segunda región y viajes) — deben terminar
+  personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes) y 9 (bando de la Progenie en La Colmena) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.
+
+## Bandos
+- Colonos y Progenie ("enjambre") jugables; Antiguos próximamente. Lo propio de cada bando sale de
+  `bandos.cfg` (region, guia, bienvenida), `progresion.cfg` ([inicio_<bando>]), `apariencia.cfg`
+  ([<bando>]) y el perfil de `SincroniaKarth` (`Partida.perfil()`, nombre de Sincronía y voz).
+- Enemigos humanos (miliciano, francotirador, guardia, capitan) con modelo="humano" →
+  `ModeloHumanoCriatura` (MPFB2).

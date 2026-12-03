@@ -5,7 +5,22 @@
 	"margen": 90,
 	"visible": "@voz.visible",
 	"hijos": [
-		{"tipo": "texto", "texto": "CUSTODIA", "tam": 12, "color": "#66e6ff"},
-		{"tipo": "texto", "texto": "{voz.texto}", "tam": 16, "ajustar": true, "tamano": [560, 0], "color": "#bff4ff"}
+		{
+			"tipo": "texto",
+			"texto": "{voz.quien}",
+			"tam": 12,
+			"color": "#66e6ff"
+		},
+		{
+			"tipo": "texto",
+			"texto": "{voz.texto}",
+			"tam": 16,
+			"ajustar": true,
+			"tamano": [
+				560,
+				0
+			],
+			"color": "#bff4ff"
+		}
 	]
 }

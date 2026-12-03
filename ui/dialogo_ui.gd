@@ -211,10 +211,10 @@ func _vender() -> void:
 # ================================================================ Nodo de Custodia
 
 func _estado_nodo() -> String:
-	return "Ecos: %d · Nivel de Eco %d · Implantes %d/%d\nSincronía %d — %s. %s" % [
+	return "Ecos: %d · Nivel de Eco %d · Implantes %d/%d\n%s %d — %s. %s" % [
 		Partida.ecos, Partida.nivel(), Partida.implantes.size(), Partida.espacios(),
-		Partida.sincronia, SincroniaKarth.nombre_umbral(Partida.umbral()),
-		SincroniaKarth.SENSACION[Partida.umbral()]]
+		Partida.nombre_sincronia(), Partida.sincronia, Partida.nombre_umbral(),
+		Partida.perfil().get("sensacion", SincroniaKarth.SENSACION)[Partida.umbral()]]
 
 
 func _ops_nodo() -> Array:

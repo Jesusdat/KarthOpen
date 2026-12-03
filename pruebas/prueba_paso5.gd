@@ -69,7 +69,7 @@ func _correr() -> void:
 	await _esperar(2)
 	_ok(UIBuilder.obtener(Interfaz.ELEGIR_BANDO) != null, "Nueva partida pide el bando")
 	var bandos: Array = UIBuilder.estado.leer("bandos.lista")
-	_ok(bandos.size() == 3 and not bandos[0].cerrado and bandos[1].cerrado, "Colonos disponible; Progenie y Antiguos próximamente")
+	_ok(bandos.size() == 3 and not bandos[0].cerrado and not bandos[1].cerrado and bandos[2].cerrado, "Colonos y Progenie disponibles; Antiguos próximamente")
 	UIBuilder.obtener(Interfaz.ELEGIR_BANDO).accion.emit("bando", {"id": "colonos"})
 	await _esperar(2)
 	UIBuilder.obtener(Interfaz.ELEGIR_CLASE).accion.emit("clase", {"id": "soldado"})

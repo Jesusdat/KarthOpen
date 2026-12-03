@@ -37,6 +37,8 @@ func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	cuerpo = jugador.cuerpo
+	if cuerpo and not CuerpoHumano.catalogo(Partida.bando).is_empty():
+		cuerpo.bando = Partida.bando
 	catalogo = CuerpoHumano.catalogo(cuerpo.bando if cuerpo else "colonos")
 	receta = RecetaApariencia.validar(receta if not receta.is_empty() else (cuerpo.receta if cuerpo else {}), catalogo)
 	_armar()

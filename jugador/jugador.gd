@@ -121,6 +121,7 @@ func elegir_clase(id_clase: String) -> void:
 func aplicar_apariencia(receta: Dictionary) -> void:
 	ficha.apariencia = receta.duplicate(true)
 	if cuerpo:
+		cuerpo.bando = Partida.bando if CuerpoHumano.catalogo(Partida.bando).size() > 0 else "colonos"
 		cuerpo.aplicar(receta)
 
 

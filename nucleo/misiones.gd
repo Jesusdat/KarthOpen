@@ -88,7 +88,7 @@ func resumen(ficha: Ficha) -> String:
 	var objetivo := String(m.get("target", ""))
 	if String(m.get("type", "")) == "kill":
 		objetivo = String(DatosCfg.valor("res://datos/monstruos.cfg", objetivo, "name", objetivo))
-	var listo := "  ✓ vuelve con el Intendente" if lista_para_entregar(ficha) else ""
+	var listo := "  ✓ vuelve con %s" % DatosCfg.valor("res://datos/bandos.cfg", bando, "guia", "quien te la dio") if lista_para_entregar(ficha) else ""
 	return "%s\n%d/%d %s%s" % [m.get("title", ""), avance(ficha), int(m.get("count", 1)), objetivo, listo]
 
 

@@ -28,13 +28,15 @@ func _ready() -> void:
 		_modelo = _crear_tablon()
 	elif tipo_modelo == "humano":
 		# Un humano de MPFB2 con una apariencia al azar fija para este NPC (siempre la misma)
-		var cat := CuerpoHumano.catalogo()
+		var bando_npc := String(datos.get("bando", "colonos"))
+		var cat := CuerpoHumano.catalogo(bando_npc)
 		var azar := RandomNumberGenerator.new()
 		azar.seed = hash(id)
 		var receta := RecetaApariencia.aleatoria(cat, datos.get("apariencia", {}), 0.5, azar)
-		for k in datos.get("apariencia", {}).get("formas", {}):
-			receta["formas"][k] = datos["apariencia"]["formas"][k]
-		_modelo = CuerpoHumano.crear(receta)
+		for seccion in ["formas", "colores"]:
+			for k in datos.get("apariencia", {}).get(seccion, {}):
+				receta[seccion][k] = datos["apariencia"][seccion][k]
+		_modelo = CuerpoHumano.crear(receta, bando_npc)
 		_modelo.rotation.y = PI
 		_modelo.ready.connect(func() -> void:
 			var ap := (_modelo as CuerpoHumano).animacion()

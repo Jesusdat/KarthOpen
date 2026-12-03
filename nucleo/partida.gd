@@ -82,15 +82,39 @@ func umbral() -> int:
 	return SincroniaKarth.umbral(sincronia)
 
 
+## Cómo se llama y se siente la Sincronía en cada bando (SincroniaKarth.PERFILES):
+## Colonos = Sincronía con Custodia, Progenie = Contaminación (la Reina), Antiguos = Vínculo.
+func perfil() -> Dictionary:
+	return SincroniaKarth.PERFILES.get(bando, SincroniaKarth.PERFILES["colonos"])
+
+
+func nombre_sincronia() -> String:
+	return String(perfil().get("nombre", "Sincronía"))
+
+
+func nombre_umbral() -> String:
+	return String(perfil().get("umbrales", SincroniaKarth.NOMBRES)[umbral()])
+
+
+## Quién habla en la caja de voz ("CUSTODIA" o "LA REINA").
+func nombre_voz() -> String:
+	return "LA REINA" if String(perfil().get("voz", "custodia")) == "reina" else "CUSTODIA"
+
+
+func dato_bando(clave: String, defecto: Variant = "") -> Variant:
+	return DatosCfg.valor("res://datos/bandos.cfg", bando, clave, defecto)
+
+
 func cambiar_sincronia(delta: int) -> void:
 	var antes := umbral()
 	sincronia = clampi(sincronia + delta, 0, 100)
 	var ahora := umbral()
 	if ahora != antes:
-		var texto := SincroniaKarth.susurro(ahora, ahora > antes)
+		var lista: Array = perfil().get("sube" if ahora > antes else "baja", [])
+		var texto := String(lista[ahora]) if ahora < lista.size() else ""
 		if texto != "":
 			voz.emit(texto)
-		UIBuilder.notificar("Sincronía: %s" % SincroniaKarth.nombre_umbral(ahora), {"color": SincroniaKarth.COLOR})
+		UIBuilder.notificar("%s: %s" % [nombre_sincronia(), nombre_umbral()], {"color": perfil().get("color", SincroniaKarth.COLOR)})
 	cambio.emit()
 
 
@@ -293,6 +317,20 @@ var cambiar_escena := func(ruta: String) -> void: get_tree().change_scene_to_fil
 var region_escena := ""            # escena de la región actual (la pone la región al cargar)
 var region_nombre := ""
 var _viaje := {}
+var _nueva_pendiente := ""         # bando de una partida nueva que empieza en otra región
+
+
+## Partida nueva de un bando que empieza en otra región: cambia de escena y la Interfaz de
+## allá pide la clase.
+func nueva_en_region(nuevo_bando: String, escena: String) -> void:
+	_nueva_pendiente = nuevo_bando
+	cambiar_escena.call(escena)
+
+
+func tomar_nueva_pendiente() -> String:
+	var b := _nueva_pendiente
+	_nueva_pendiente = ""
+	return b
 
 
 ## Viaja a otra región: guarda todo en memoria, cambia de escena y aparece en `entrada`

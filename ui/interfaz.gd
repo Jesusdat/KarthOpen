@@ -41,7 +41,12 @@ func _ready() -> void:
 	Partida.voz.connect(mostrar_voz)
 	jugador.ficha.cambio.connect(_publicar_partida)
 	_publicar_partida()
-	if Partida.hay_viaje():
+	var pendiente := Partida.tomar_nueva_pendiente()
+	if pendiente != "":
+		bando = pendiente                                # partida nueva que empieza en esta región
+		Partida.nueva(bando)
+		mostrar_elegir_clase()
+	elif Partida.hay_viaje():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED     # llega de otra región: la región lo coloca
 	elif clase_inicial != "":
 		Partida.nueva(bando)
@@ -141,9 +146,14 @@ func mostrar_elegir_bando() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-## Empieza una partida del bando: después pide la clase.
+## Empieza una partida del bando: después pide la clase. Si el bando empieza en otra región,
+## primero viaja allá.
 func nueva_partida(id_bando: String) -> void:
 	bando = id_bando
+	var region := String(DatosCfg.valor(BANDOS, bando, "region", ""))
+	if region != "" and Partida.region_escena != "" and region != Partida.region_escena and ResourceLoader.exists(region):
+		Partida.nueva_en_region(bando, region)
+		return
 	Partida.nueva(bando)
 	mostrar_elegir_clase()
 
@@ -178,7 +188,7 @@ func mostrar_creador() -> CreadorPersonaje:
 	c.aceptado.connect(func(receta: Dictionary) -> void:
 		jugador.aplicar_apariencia(receta)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		mostrar_voz("...¿Hay alguien ahí? La señal es débil. Busca al Intendente, colono. Y luego... búscame a mí."))
+		mostrar_voz(String(Partida.dato_bando("bienvenida", ""))))
 	c.cancelado.connect(mostrar_elegir_clase)
 	return c
 
@@ -266,14 +276,14 @@ func abrir_dialogo(npc: NPC) -> void:
 func mostrar_voz(texto: String) -> void:
 	if texto == "":
 		return
-	UIBuilder.estado.fusionar("voz", {"visible": true, "texto": texto})
+	UIBuilder.estado.fusionar("voz", {"visible": true, "texto": texto, "quien": Partida.nombre_voz()})
 	_t_voz = clampf(texto.length() * 0.06, 4.0, 12.0)
 
 
 func _publicar_partida() -> void:
 	UIBuilder.estado.fusionar("partida", {
-		"linea": "%d cr · %d Ecos · Eco %d · Sincronía %d (%s)" % [Partida.creditos, Partida.ecos, Partida.nivel(),
-				Partida.sincronia, SincroniaKarth.nombre_umbral(Partida.umbral())],
+		"linea": "%d cr · %d Ecos · Eco %d · %s %d (%s)" % [Partida.creditos, Partida.ecos, Partida.nivel(),
+				Partida.nombre_sincronia(), Partida.sincronia, Partida.nombre_umbral()],
 	})
 
 
