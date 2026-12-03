@@ -159,6 +159,17 @@ color = Color(1, 0.75, 0.45, 1)
 [node name="desde_colonia" type="Marker3D" parent="." groups=["entradas"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 468)
 
+[node name="PortalSantuario" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282, 0, 476)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/santuario/santuario.tscn"
+entrada = "desde_ruinas"
+texto = "Subir al Santuario Velado"
+color = Color(0.78, 0.58, 1, 1)
+
+[node name="desde_santuario" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 282, 0, 466)
+
 [node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("8_interfaz")
 jugador = NodePath("../Jugador")

@@ -40,7 +40,7 @@ con el lore, los datos y las herramientas de Cenizas de Karth. Godot 4.7.2.
 - `mundo/regiones/<region>/` — cada región: su escena y su `terreno.res` (alturas, pintura y props).
 - `mundo/region.gd`, `mundo/portal.gd` — región y arcos para viajar entre regiones.
 - `addons/editor_terreno/` — el editor de terreno (plugin).
-- `herramientas/regiones/crear_colonia.tscn`, `crear_ruinas.tscn`, `crear_colmena.tscn` — crean desde cero la primera versión de cada región.
+- `herramientas/regiones/crear_colonia.tscn`, `crear_ruinas.tscn`, `crear_colmena.tscn`, `crear_santuario.tscn` — crean desde cero la primera versión de cada región.
 - `jugador/` — jugador en tercera persona y cámara orbital.
 - `combate/golpe.gd` — cómo se reparten los golpes (lo usan jugador y criaturas).
 - `criaturas/` — criatura con IA, guarida que las repone y el modelo de piezas de Karth (`modelos/*.json`).
@@ -99,13 +99,21 @@ regiones que todavía no existen.
   la Prole** (misiones), el **Simbionte** (cura) y el **Moldeador** (compra); al este el puesto y
   las granjas de los colonos (Milicianos), en la loma del noreste Francotiradores y al sur el
   fortín con Guardias y el **Capitán** (jefe que llama milicianos).
+- **El Santuario Velado** (inicio de los Antiguos): luz violeta. En el centro la plaza con el **Altar
+  de Custodia** (misiones), la **Tejedora Ilen** (cura), el **Forjador Aurel** (compra) y un Nodo. Al
+  norte el Claro susurrante (Nidales), al este el Jardín cristalino (Corredores y Vigías de cristal),
+  al oeste la Geoda profunda (Excavadores), al suroeste el Valle de brasas (Ascuas y un Guardián), al
+  sureste el campamento invasor (Milicianos, Francotiradores y el Capitán) y al noreste, en lo alto,
+  la fortaleza del Silencio (Blindados y el **Comandante**). El arco del noroeste baja a las Ruinas
+  profundas (y en las Ruinas hay otro arco de vuelta).
 
 ## Bandos
 - **Colonos**: empiezan en la Colonia; te habla Custodia y subes la Sincronía.
 - **La Progenie**: empiezan en La Colmena con Bruto, Lanzador o Acechador, el catálogo de
   apariencia de la Progenie (carne pálida o verdosa, crestas, quitina) y el Espolón injertado;
   te habla **La Reina** y tu Sincronía se llama **Contaminación**.
-- **Los Antiguos**: próximamente.
+- **Los Antiguos**: despiertan en el Santuario Velado con Vigilante, Tejedor o Errante, piel pálida y
+  túnicas, y la Vara de luz. Les da misiones el **Altar de Custodia** y su Sincronía se llama **Vínculo**.
 La partida se guarda sola al entregar una misión y al salir desde la pausa.
 
 ## Editor de terreno
@@ -137,3 +145,4 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
 8. ✅ Segunda región (Ruinas profundas) y viajes entre regiones.
 9. ✅ Bando de la Progenie: La Colmena y enemigos humanos.
 10. ✅ Animaciones del humano: correr, esquivar, recibir, golpe pesado, saltar y morir.
+11. ✅ Bando de los Antiguos: El Santuario Velado, Excavadores, Ascuas, Vigías, Blindados y el Comandante.

@@ -1,0 +1,219 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://mundo/region.gd" id="1_prueba"]
+[ext_resource type="Script" path="res://mundo/terreno/terreno_karth.gd" id="2_terreno"]
+[ext_resource type="Script" path="res://jugador/jugador.gd" id="4_jugador"]
+[ext_resource type="Script" path="res://jugador/camara_orbital.gd" id="5_camara"]
+[ext_resource type="Script" path="res://jugador/cuerpo_humano.gd" id="6_cuerpo"]
+[ext_resource type="Script" path="res://criaturas/guarida.gd" id="7_guarida"]
+[ext_resource type="Script" path="res://ui/interfaz.gd" id="8_interfaz"]
+[ext_resource type="Script" path="res://mundo/npc.gd" id="9_npc"]
+[ext_resource type="Script" path="res://mundo/portal.gd" id="10_portal"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
+sky_top_color = Color(0.2, 0.18, 0.36, 1)
+sky_horizon_color = Color(0.48, 0.42, 0.6, 1)
+ground_bottom_color = Color(0.12, 0.11, 0.1, 1)
+ground_horizon_color = Color(0.48, 0.42, 0.6, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_mat")
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("cielo")
+ambient_light_source = 3
+ambient_light_energy = 1.0
+tonemap_mode = 3
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.42, 0.37, 0.55, 1)
+fog_density = 0.004
+fog_sky_affect = 0.4
+glow_enabled = true
+
+[sub_resource type="CapsuleShape3D" id="capsula"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="esfera_camara"]
+radius = 0.2
+
+[sub_resource type="CameraAttributesPractical" id="atributos"]
+
+[node name="Santuario" type="Node3D"]
+script = ExtResource("1_prueba")
+nombre = "El Santuario Velado"
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+camera_attributes = SubResource("atributos")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.413176, 0.492404, 0, 0.766044, 0.642788, -0.642788, -0.492404, 0.586824, 0, 60, 0)
+light_color = Color(0.95, 0.9, 1, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="Terreno" type="Node3D" parent="."]
+script = ExtResource("2_terreno")
+archivo_region = "res://mundo/regiones/santuario/terreno.res"
+
+[node name="Inicio" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 20, 256)
+
+[node name="Jugador" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camara")]
+floor_snap_length = 0.3
+script = ExtResource("4_jugador")
+camara = NodePath("../Camara")
+
+[node name="Colision" type="CollisionShape3D" parent="Jugador"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("capsula")
+
+[node name="Modelo" type="Node3D" parent="Jugador"]
+
+[node name="CuerpoHumano" type="Node3D" parent="Jugador/Modelo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("6_cuerpo")
+
+[node name="Camara" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("5_camara")
+objetivo = NodePath("../Jugador")
+
+[node name="Brazo" type="SpringArm3D" parent="Camara"]
+shape = SubResource("esfera_camara")
+spring_length = 4.5
+margin = 0.1
+
+[node name="Camara" type="Camera3D" parent="Camara/Brazo"]
+current = true
+fov = 70.0
+far = 1500.0
+
+[node name="NidalesClaro" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 105)
+script = ExtResource("7_guarida")
+tipo = "nidal"
+cantidad = 5
+radio = 16.0
+reaparicion = 25.0
+
+[node name="CorredoresJardin" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 415, 0, 225)
+script = ExtResource("7_guarida")
+tipo = "corredor"
+cantidad = 4
+radio = 14.0
+reaparicion = 25.0
+
+[node name="VigiasJardin" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 395, 0, 250)
+script = ExtResource("7_guarida")
+tipo = "vigia"
+cantidad = 3
+radio = 10.0
+reaparicion = 30.0
+
+[node name="ExcavadoresGeoda" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 0, 250)
+script = ExtResource("7_guarida")
+tipo = "excavador"
+cantidad = 4
+radio = 14.0
+reaparicion = 30.0
+
+[node name="AscuasValle" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 400)
+script = ExtResource("7_guarida")
+tipo = "ascua"
+cantidad = 4
+radio = 16.0
+reaparicion = 30.0
+
+[node name="GuardianValle" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125, 0, 425)
+script = ExtResource("7_guarida")
+tipo = "guardian"
+cantidad = 1
+radio = 1.0
+reaparicion = 120.0
+
+[node name="MilicianosCampamento" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380, 0, 400)
+script = ExtResource("7_guarida")
+tipo = "miliciano"
+cantidad = 3
+radio = 12.0
+reaparicion = 30.0
+
+[node name="FrancotiradoresCampamento" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 420)
+script = ExtResource("7_guarida")
+tipo = "francotirador"
+cantidad = 2
+radio = 8.0
+reaparicion = 35.0
+
+[node name="CapitanCampamento" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 390, 0, 412)
+script = ExtResource("7_guarida")
+tipo = "capitan"
+cantidad = 1
+radio = 1.0
+reaparicion = 180.0
+
+[node name="BlindadosFortaleza" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 415, 0, 95)
+script = ExtResource("7_guarida")
+tipo = "blindado"
+cantidad = 3
+radio = 12.0
+reaparicion = 35.0
+
+[node name="Comandante" type="Node3D" parent="." groups=["guaridas_prueba"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 425, 0, 82)
+script = ExtResource("7_guarida")
+tipo = "comandante"
+cantidad = 1
+radio = 1.0
+reaparicion = 240.0
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="AltarCustodia" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 244)
+script = ExtResource("9_npc")
+id = "altar_custodia"
+
+[node name="Tejedora" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244, 0, 262)
+script = ExtResource("9_npc")
+id = "curandera_velo"
+
+[node name="Forjador" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 268, 0, 262)
+script = ExtResource("9_npc")
+id = "forjador_eco"
+
+[node name="NodoSantuario" type="Node3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 256, 0, 272)
+script = ExtResource("9_npc")
+id = "nodo_santuario"
+
+[node name="PortalRuinas" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 84)
+script = ExtResource("10_portal")
+destino = "res://mundo/regiones/ruinas/ruinas.tscn"
+entrada = "desde_santuario"
+texto = "Bajar a las Ruinas profundas"
+color = Color(0.78, 0.58, 1, 1)
+
+[node name="desde_ruinas" type="Marker3D" parent="." groups=["entradas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 96)
+
+[node name="Interfaz" type="Node" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("8_interfaz")
+jugador = NodePath("../Jugador")
