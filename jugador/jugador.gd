@@ -137,6 +137,9 @@ func _aplicar_ficha() -> void:
 	_mult_vel = ficha.mult_velocidad()
 	if habilidades.ids.is_empty() and ficha.clase != "":
 		habilidades.poner(ficha.habilidades())
+	if cuerpo:
+		var item := String(ficha.equipo.get("arma", ""))
+		cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", item, "modelo", "")) if item != "" else "")
 
 
 ## Coloca al jugador y recuerda ese punto como inicio (para cuando cae o muere).

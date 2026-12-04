@@ -29,6 +29,9 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   recibir, golpe, golpe_pesado, apuntar, saltar y morir. `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
   catálogo `datos/apariencia.cfg`). El creador es `ui/creador_personaje.gd`; la receta va en
   `Ficha.apariencia` y se guarda con la partida. Los NPC "humano" usan una receta al azar fija.
+- Armas en la mano: cada arma de objetos.cfg tiene `modelo` = JSON de piezas en `modelos/armas/`
+  (formato de `modelos/model_builder.gd`, +Y = hoja/cañón, origen = empuñadura). `CuerpoHumano.poner_arma`
+  lo pega al hueso hand_r (`AGARRE`); los enemigos humanos usan la clave `arma` de criaturas.cfg.
 - Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
 - Partida (bando, créditos, Ecos, Sincronía, implantes, misiones, guardado en
   `user://karth_open_partida.json`) en el autoload `Partida`. La Sincronía usa la copia de
@@ -61,8 +64,8 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
   personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena), 10 (animaciones del humano), 11 (bando de los Antiguos en el Santuario Velado) 
-  12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables), 13 (guía del HUD) y
-  14 (mapa de la región) — deben terminar
+  12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables), 13 (guía del HUD),
+  14 (mapa de la región) y 15 (armas en la mano) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

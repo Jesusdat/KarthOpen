@@ -155,3 +155,5 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
     la guarida más cercana, el arco hacia la región donde está, o a quién entregar.
 14. ✅ Mapa de la región (M): el terreno desde arriba con relieve, tú (flecha), guaridas (los jefes con
     nombre), gente, arcos y un anillo en el destino de la misión y del contrato.
+15. ✅ Armas en la mano: pistola, rifle, lanza, pico, dos espadas, el espolón y la vara de luz (modelos
+    de piezas en modelos/armas/); cambian al equipar, siguen la animación, y los enemigos humanos van armados.

@@ -1,0 +1,64 @@
+{
+ "nombre": "espolon_injertado",
+ "descripcion": "Espolón injertado: una púa de quitina que sale de la muñeca.",
+ "materiales": {
+  "quitina": {
+   "color": "#c8c0a0"
+  },
+  "carne": {
+   "color": "#7a5a4a"
+  },
+  "veta": {
+   "color": "#80d040",
+   "emision": "#305010"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "esfera",
+   "radio": 0.045,
+   "mat": "carne",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.04,
+   "alto": 0.55,
+   "mat": "quitina",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.02,
+   "alto": 0.25,
+   "mat": "veta",
+   "pivote": "raiz",
+   "pos": [
+    0.02,
+    0.2,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

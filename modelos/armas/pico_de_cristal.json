@@ -1,0 +1,90 @@
+{
+ "nombre": "pico_de_cristal",
+ "descripcion": "Pico de cristal: pico de minero con la punta de cristal.",
+ "materiales": {
+  "mango": {
+   "color": "#6a5038"
+  },
+  "cabeza": {
+   "color": "#8c9096"
+  },
+  "cristal": {
+   "color": "#c8a0ff",
+   "emision": "#6030a0"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "radio": 0.02,
+   "alto": 0.75,
+   "mat": "mango",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.25,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.07,
+    0.07,
+    0.09
+   ],
+   "mat": "cabeza",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.6,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.035,
+   "alto": 0.28,
+   "mat": "cristal",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.6,
+    0.17
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.03,
+   "alto": 0.16,
+   "mat": "cabeza",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.6,
+    -0.12
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ]
+  }
+ ]
+}

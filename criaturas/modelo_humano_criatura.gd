@@ -13,10 +13,12 @@ var _destello: ShaderMaterial
 var _fin_destello := 0.0
 
 
-static func crear(receta := {}, bando := "colonos", escala := 1.0) -> ModeloHumanoCriatura:
+static func crear(receta := {}, bando := "colonos", escala := 1.0, arma := "") -> ModeloHumanoCriatura:
 	var m := ModeloHumanoCriatura.new()
 	m.cuerpo = CuerpoHumano.crear(receta, bando)
 	m.add_child(m.cuerpo)
+	if arma != "":
+		m.cuerpo.ready.connect(func() -> void: m.cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", arma, "modelo", ""))))
 	m.scale = Vector3.ONE * escala
 	return m
 

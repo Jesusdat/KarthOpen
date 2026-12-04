@@ -1,0 +1,93 @@
+{
+ "nombre": "filo_de_la_fisura",
+ "descripcion": "Filo de la Fisura: espada corta de cristal de grieta, al rojo por dentro.",
+ "materiales": {
+  "hoja": {
+   "color": "#ff7a40",
+   "emision": "#c03010"
+  },
+  "guarda": {
+   "color": "#3a2a24"
+  },
+  "mango": {
+   "color": "#4a3424"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "radio": 0.018,
+   "alto": 0.18,
+   "mat": "mango",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.16,
+    0.04,
+    0.05
+   ],
+   "mat": "guarda",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.06,
+    0.6,
+    0.014
+   ],
+   "mat": "hoja",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.42,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.032,
+   "alto": 0.1,
+   "mat": "hoja",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.77,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

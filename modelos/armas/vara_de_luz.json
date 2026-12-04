@@ -1,0 +1,104 @@
+{
+ "nombre": "vara_de_luz",
+ "descripcion": "Vara de luz: bastón de los Antiguos con un prisma que brilla.",
+ "materiales": {
+  "vara": {
+   "color": "#d8d4e0"
+  },
+  "oro": {
+   "color": "#c8a050"
+  },
+  "prisma": {
+   "color": "#d0b0ff",
+   "emision": "#8050ff"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "radio": 0.018,
+   "alto": 1.5,
+   "mat": "vara",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "radio": 0.03,
+   "alto": 0.05,
+   "mat": "oro",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.05,
+   "alto": 0.15,
+   "mat": "prisma",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    1.16,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.05,
+   "alto": 0.15,
+   "mat": "prisma",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    1.16,
+    0
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "radio": 0.028,
+   "alto": 0.04,
+   "mat": "oro",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    -0.43,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -89,7 +89,7 @@ func _ready() -> void:
 		for seccion in ["formas", "colores"]:
 			for k in _d.get("apariencia", {}).get(seccion, {}):
 				receta[seccion][k] = _d["apariencia"][seccion][k]
-		_modelo = ModeloHumanoCriatura.crear(receta, "colonos", float(_d.get("escala", 1.0)))
+		_modelo = ModeloHumanoCriatura.crear(receta, "colonos", float(_d.get("escala", 1.0)), String(_d.get("arma", "")))
 	else:
 		_modelo = ModeloPiezas.crear(ruta_modelo, float(_d.get("escala", 1.9)))
 	if _modelo:

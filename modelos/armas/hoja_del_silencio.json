@@ -1,0 +1,108 @@
+{
+ "nombre": "hoja_del_silencio",
+ "descripcion": "Hoja del Silencio: espada larga de un metal que no refleja nada.",
+ "materiales": {
+  "hoja": {
+   "color": "#1c1a24",
+   "emision": "#3a2060"
+  },
+  "guarda": {
+   "color": "#4a3a6a"
+  },
+  "mango": {
+   "color": "#4a3424"
+  },
+  "pomo": {
+   "color": "#6a4a9a",
+   "emision": "#40206a"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "cilindro",
+   "radio": 0.018,
+   "alto": 0.2,
+   "mat": "mango",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "esfera",
+   "radio": 0.032,
+   "mat": "pomo",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    -0.12,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.22,
+    0.035,
+    0.05
+   ],
+   "mat": "guarda",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.11,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.055,
+    0.85,
+    0.012
+   ],
+   "mat": "hoja",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.55,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cono",
+   "radio": 0.028,
+   "alto": 0.09,
+   "mat": "hoja",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    1.02,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

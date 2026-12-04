@@ -11,11 +11,19 @@ extends Node3D
 ## ("pelo" pinta "pelo" y "pelo_cejas"). La "altura" escala el modelo entero.
 
 const CATALOGO := "res://datos/apariencia.cfg"
+const ModelBuilder := preload("res://modelos/model_builder.gd")
 
 var bando := "colonos"
 var receta := {}
 var _modelo: Node3D
 var _materiales := {}       # nombre del material -> StandardMaterial3D propio de este cuerpo
+var _arma_ruta := ""
+var _arma: Node3D
+
+## Cómo queda un arma en la mano derecha (en el espacio del hueso hand_r): su +Y (la hoja o el
+## cañón) sale del puño hacia adelante y arriba en la pose "quieto"; sale de medir el hueso.
+const AGARRE := Transform3D(Basis(Vector3(0.5743, 0.0139, -0.8185), Vector3(0.6628, 0.5789, 0.4749),
+		Vector3(0.4805, -0.8153, 0.3233)), Vector3(0, 0.08, 0))
 
 
 static func catalogo(nombre_bando := "colonos") -> Dictionary:
@@ -53,6 +61,10 @@ func _ready() -> void:
 		if ap and ap.has_animation(nombre_anim):
 			ap.get_animation(nombre_anim).loop_mode = Animation.LOOP_LINEAR
 	aplicar(receta)
+	if _arma_ruta != "":          # pidieron un arma antes de que el cuerpo existiera
+		var pendiente := _arma_ruta
+		_arma_ruta = ""
+		poner_arma(pendiente)
 
 
 ## Viste el cuerpo con una receta (se valida contra el catálogo; nunca falla).
@@ -64,6 +76,36 @@ func aplicar(nueva: Dictionary) -> void:
 	var resuelta := RecetaApariencia.resolver(receta, cat)
 	Apariencia.aplicar(_modelo, resuelta, _pintar)
 	scale = Vector3.ONE * float(resuelta["formas"].get("altura", 1.0))
+
+
+## Pone en la mano derecha el modelo de un arma (JSON de piezas, modelos/armas/). "" = sin arma.
+func poner_arma(ruta: String) -> void:
+	if ruta == _arma_ruta and (ruta == "" or is_instance_valid(_arma)):
+		return
+	_arma_ruta = ruta
+	if is_instance_valid(_arma):
+		_arma.get_parent().queue_free()
+	_arma = null
+	if ruta == "" or not FileAccess.file_exists(ruta) or _modelo == null:
+		return
+	var esqueleto := _modelo.find_children("*", "Skeleton3D", true, false)
+	if esqueleto.is_empty() or (esqueleto[0] as Skeleton3D).find_bone("hand_r") < 0:
+		return
+	var datos = JSON.parse_string(FileAccess.get_file_as_string(ruta))
+	if not datos is Dictionary:
+		return
+	var mano := BoneAttachment3D.new()
+	mano.name = "ManoDerecha"
+	mano.bone_name = "hand_r"
+	esqueleto[0].add_child(mano)
+	_arma = ModelBuilder.construir(datos)["nodo"]
+	_arma.name = "Arma"
+	_arma.transform = AGARRE
+	mano.add_child(_arma)
+
+
+func arma() -> Node3D:
+	return _arma if is_instance_valid(_arma) else null
 
 
 func animacion() -> AnimationPlayer:

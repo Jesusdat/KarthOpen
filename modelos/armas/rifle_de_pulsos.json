@@ -1,0 +1,133 @@
+{
+ "nombre": "rifle_de_pulsos",
+ "descripcion": "Rifle de pulsos de la colonia.",
+ "materiales": {
+  "cuerpo": {
+   "color": "#2c2e33"
+  },
+  "canon": {
+   "color": "#8c9096"
+  },
+  "culata": {
+   "color": "#3a3a40"
+  },
+  "bobina": {
+   "color": "#40d0ff",
+   "emision": "#1090d0"
+  }
+ },
+ "pivotes": [],
+ "piezas": [
+  {
+   "forma": "caja",
+   "tam": [
+    0.04,
+    0.12,
+    0.03
+   ],
+   "mat": "cuerpo",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.05,
+    0.5,
+    0.08
+   ],
+   "mat": "cuerpo",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.2,
+    0.03
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "caja",
+   "tam": [
+    0.045,
+    0.25,
+    0.1
+   ],
+   "mat": "culata",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    -0.17,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "radio": 0.018,
+   "alto": 0.35,
+   "mat": "canon",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.6,
+    0.05
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "radio": 0.03,
+   "alto": 0.1,
+   "mat": "bobina",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.3,
+    0.08
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "forma": "cilindro",
+   "radio": 0.03,
+   "alto": 0.1,
+   "mat": "bobina",
+   "pivote": "raiz",
+   "pos": [
+    0,
+    0.42,
+    0.08
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
