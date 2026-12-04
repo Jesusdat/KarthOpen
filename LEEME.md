@@ -153,3 +153,5 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
     Heraldo del Silencio (jefe) en el rincón noreste de las Ruinas. Las 16 misiones de cada bando se pueden hacer.
 13. ✅ Guía en el HUD: bajo la misión y el contrato, hacia dónde ir (flecha según la cámara y metros):
     la guarida más cercana, el arco hacia la región donde está, o a quién entregar.
+14. ✅ Mapa de la región (M): el terreno desde arriba con relieve, tú (flecha), guaridas (los jefes con
+    nombre), gente, arcos y un anillo en el destino de la misión y del contrato.

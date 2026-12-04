@@ -12,6 +12,7 @@ const ELEGIR_BANDO := "res://ui/elegir_bando.json"
 const ELEGIR_CLASE := "res://ui/elegir_clase.json"
 const PAUSA := "res://ui/pausa.json"
 const DIARIO := "res://ui/diario.json"
+const MAPA := "res://ui/mapa.json"
 const CLASES := "res://datos/clases.cfg"
 const BANDOS := "res://datos/bandos.cfg"
 
@@ -63,6 +64,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 			mochila.alternar()
 			_actualizar_raton()
 		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("mapa") and jugador.ficha.clase != "" and not get_tree().paused:
+		if UIBuilder.obtener(MAPA):
+			UIBuilder.obtener(MAPA).cerrar()
+		elif not dialogo.abierto():
+			abrir_mapa()
+		_actualizar_raton()
+		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("diario") and jugador.ficha.clase != "" and not get_tree().paused:
 		if UIBuilder.obtener(DIARIO):
 			UIBuilder.obtener(DIARIO).cerrar()
@@ -95,7 +103,7 @@ func _process(delta: float) -> void:
 	_t_guia -= delta
 	if _t_guia <= 0.0:
 		_t_guia = 0.4
-		_guia = [_indicar_mision(), _indicar_contrato()]
+		_guia = [_indicar("mision"), _indicar("contrato")]
 	var resumenes := [Partida.misiones.resumen(jugador.ficha), Partida.contratos.resumen(jugador.ficha)]
 	for i in resumenes.size():
 		if resumenes[i] != "":
@@ -241,6 +249,12 @@ func reanudar() -> void:
 # ================================================================ diario
 
 ## Diario (J): misión actual, contrato, historia (misiones cumplidas) y lo que dijo Custodia.
+func abrir_mapa() -> void:
+	UIBuilder.registrar_componente("mapa_region", func(_spec, _ctx): return MapaRegion.new(), {})
+	UIBuilder.estado.poner("mapa.region", Partida.region_nombre.to_upper())
+	UIBuilder.abrir(MAPA)
+
+
 func abrir_diario() -> void:
 	var f := jugador.ficha
 	var mis := Partida.misiones
@@ -249,10 +263,10 @@ func abrir_diario() -> void:
 	if m.is_empty():
 		d.merge({"mision_titulo": "Sin órdenes", "mision_texto": "No quedan misiones por ahora.", "mision_avance": ""}, true)
 	elif not mis.aceptada:
-		d.merge({"mision_titulo": "Sin misión aceptada", "mision_texto": "Habla con el Intendente en la colonia.", "mision_avance": ""}, true)
+		d.merge({"mision_titulo": "Sin misión aceptada", "mision_texto": "Habla con %s." % Partida.dato_bando("guia", "el Intendente"), "mision_avance": ""}, true)
 	else:
 		d.merge({"mision_titulo": String(m.get("title", "")), "mision_texto": String(m.get("text", "")),
-				"mision_avance": "Llevas %d de %d%s" % [mis.avance(f), int(m.get("count", 1)), " · vuelve con el Intendente" if mis.lista_para_entregar(f) else ""]}, true)
+				"mision_avance": "Llevas %d de %d%s" % [mis.avance(f), int(m.get("count", 1)), " · vuelve con %s" % Partida.dato_bando("guia", "el Intendente") if mis.lista_para_entregar(f) else ""]}, true)
 	var c := Partida.contratos.actual()
 	if c.is_empty():
 		d.merge({"contrato_titulo": "Sin contrato", "contrato_texto": "El tablón de la colonia tiene encargos que se pueden repetir.", "contrato_avance": "Contratos cumplidos: %d" % Partida.contratos.cumplidos}, true)
@@ -290,20 +304,13 @@ func mostrar_voz(texto: String) -> void:
 
 
 ## Hacia dónde ir (GuiaMundo) para la misión y el contrato.
-func _indicar_mision() -> String:
-	var m := Partida.misiones.actual()
-	if m.is_empty() or not Partida.misiones.aceptada or jugador.camara == null:
+func _indicar(de: String) -> String:
+	if jugador.camara == null:
 		return ""
-	return GuiaMundo.indicacion(get_tree(), jugador, jugador.camara.base_plana(), {"tipo": String(m.get("type", "kill")),
-			"target": String(m.get("target", "")), "listo": Partida.misiones.lista_para_entregar(jugador.ficha), "entregar": "intendente"})
-
-
-func _indicar_contrato() -> String:
-	var c := Partida.contratos.actual()
-	if c.is_empty() or jugador.camara == null:
-		return ""
-	return GuiaMundo.indicacion(get_tree(), jugador, jugador.camara.base_plana(), {"tipo": String(c.get("type", "kill")),
-			"target": String(c.get("target", "")), "listo": Partida.contratos.listo(jugador.ficha), "entregar": "tablon"})
+	for o in GuiaMundo.objetivos_actuales(jugador.ficha):
+		if o["de"] == de:
+			return GuiaMundo.indicacion(get_tree(), jugador, jugador.camara.base_plana(), o)
+	return ""
 
 
 func _publicar_partida() -> void:

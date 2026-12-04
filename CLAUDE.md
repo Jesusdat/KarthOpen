@@ -35,6 +35,8 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   `sincronia.gd` de Karth (`nucleo/sincronia_karth.gd`, clase `SincroniaKarth`).
 - Guía del HUD (`nucleo/guia_mundo.gd`, `GuiaMundo.indicacion`): bajo la misión y el contrato dice
   hacia dónde ir ("» Nidal ↗ 120 m", o el arco a otra región, o a quién entregar).
+- Mapa de la región con M (`ui/mapa.json` + componente "mapa_region" = `ui/mapa_region.gd`): terreno
+  desde arriba, jugador, guaridas, NPC, arcos y los destinos de `GuiaMundo.destino`.
 - Contratos repetibles de `datos/contratos.cfg` (`Contratos`, en `Partida.contratos`) en el NPC
   tablón; diario con J (`ui/diario.json`, `Interfaz.abrir_diario`).
 - Misiones de `datos/misiones_<bando>.cfg` (`Misiones`); NPC de `datos/npcs.cfg` (`NPC`,
@@ -59,7 +61,8 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   3 (clases, habilidades, objetos, mochila, botín), 4 (terreno y pinceles del editor) y
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
   personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena), 10 (animaciones del humano), 11 (bando de los Antiguos en el Santuario Velado) 
-  12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables) y 13 (guía del HUD) — deben terminar
+  12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables), 13 (guía del HUD) y
+  14 (mapa de la región) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

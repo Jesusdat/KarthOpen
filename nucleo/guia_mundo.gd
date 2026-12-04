@@ -13,15 +13,23 @@ static var _mapa := {}            # ruta de región → {"tipos": {...}, "destin
 
 ## objetivo: {"tipo": "kill"/"collect", "target": ..., "listo": bool, "entregar": "intendente"/"tablon"}
 static func indicacion(arbol: SceneTree, jugador: Node3D, camara_base: Basis, objetivo: Dictionary) -> String:
-	if objetivo.is_empty() or jugador == null:
+	var d := destino(arbol, jugador, objetivo)
+	if d.is_empty():
 		return ""
+	return "%s %s" % [d["texto"], _rumbo(jugador, (d["nodo"] as Node3D).global_position, camara_base)]
+
+
+## A dónde ir en esta región: {"nodo": Node3D, "texto": String} (o {} si no hay a dónde).
+static func destino(arbol: SceneTree, jugador: Node3D, objetivo: Dictionary) -> Dictionary:
+	if objetivo.is_empty() or jugador == null:
+		return {}
 	var region := Partida.region_escena
 	if bool(objetivo.get("listo", false)):
-		var quien := _npc_de_rol(arbol, String(objetivo.get("entregar", "intendente")))
-		if quien:
-			return "%s %s" % [String(quien.get("nombre")), _rumbo(jugador, quien.global_position, camara_base)]
 		var rol := String(objetivo.get("entregar", "intendente"))
-		return _hacia_region(arbol, jugador, camara_base, region, func(r: String) -> bool:
+		var quien := _npc_de_rol(arbol, rol)
+		if quien:
+			return {"nodo": quien, "texto": String(quien.get("nombre"))}
+		return _hacia_region(arbol, region, func(r: String) -> bool:
 			return _region(r)["npcs"].has(rol + "@" + (Partida.bando if rol != "tablon" else "")))
 	var tipos := _tipos_que_sirven(objetivo)
 	var mejor: Node3D = null
@@ -30,13 +38,26 @@ static func indicacion(arbol: SceneTree, jugador: Node3D, camara_base: Basis, ob
 			if mejor == null or jugador.global_position.distance_to(g.global_position) < jugador.global_position.distance_to(mejor.global_position):
 				mejor = g
 	if mejor:
-		var nombre := String(DatosCfg.valor("res://datos/monstruos.cfg", (mejor as Guarida).tipo, "name", (mejor as Guarida).tipo))
-		return "%s %s" % [nombre, _rumbo(jugador, mejor.global_position, camara_base)]
-	return _hacia_region(arbol, jugador, camara_base, region, func(r: String) -> bool:
+		return {"nodo": mejor, "texto": String(DatosCfg.valor("res://datos/monstruos.cfg", (mejor as Guarida).tipo, "name", (mejor as Guarida).tipo))}
+	return _hacia_region(arbol, region, func(r: String) -> bool:
 		for t in _region(r)["tipos"]:
 			if tipos.has(t):
 				return true
 		return false)
+
+
+## Los destinos de la misión y del contrato que llevas ahora (para el HUD y el mapa).
+static func objetivos_actuales(ficha: Ficha) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var m := Partida.misiones.actual()
+	if not m.is_empty() and Partida.misiones.aceptada:
+		lista.append({"tipo": String(m.get("type", "kill")), "target": String(m.get("target", "")),
+				"listo": Partida.misiones.lista_para_entregar(ficha), "entregar": "intendente", "de": "mision"})
+	var c := Partida.contratos.actual()
+	if not c.is_empty():
+		lista.append({"tipo": String(c.get("type", "kill")), "target": String(c.get("target", "")),
+				"listo": Partida.contratos.listo(ficha), "entregar": "tablon", "de": "contrato"})
+	return lista
 
 
 ## Qué criaturas sirven: la misma (kill) o las que sueltan el objeto (collect).
@@ -64,9 +85,9 @@ static func _npc_de_rol(arbol: SceneTree, rol: String) -> Node3D:
 
 
 ## El arco de esta región que lleva (por el camino más corto) a una región que cumple "meta".
-static func _hacia_region(arbol: SceneTree, jugador: Node3D, camara_base: Basis, desde: String, meta: Callable) -> String:
+static func _hacia_region(arbol: SceneTree, desde: String, meta: Callable) -> Dictionary:
 	if desde == "":
-		return ""
+		return {}
 	var previo := {desde: ""}
 	var cola := [desde]
 	var llegada := ""
@@ -80,14 +101,14 @@ static func _hacia_region(arbol: SceneTree, jugador: Node3D, camara_base: Basis,
 				previo[d] = r
 				cola.append(d)
 	if llegada == "":
-		return ""
+		return {}
 	var paso := llegada
 	while previo[paso] != desde:
 		paso = previo[paso]
 	for p in arbol.get_nodes_in_group("interactuables"):
 		if p is Portal and (p as Portal).destino == paso:
-			return "Arco: %s %s" % [(p as Portal).texto, _rumbo(jugador, p.global_position, camara_base)]
-	return ""
+			return {"nodo": p, "texto": "Arco: %s" % (p as Portal).texto}
+	return {}
 
 
 ## Lo que tiene una región (sin abrirla): tipos de sus guaridas y destinos de sus arcos.

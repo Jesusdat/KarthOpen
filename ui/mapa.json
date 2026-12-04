@@ -1,0 +1,16 @@
+{
+	"tipo": "panel",
+	"capa": "ventana",
+	"posicion": "centro",
+	"movible": true,
+	"cerrar_con_esc": true,
+	"hijos": [
+		{"tipo": "horizontal", "hijos": [
+			{"tipo": "texto", "texto": "{mapa.region}", "estilo": "titulo"},
+			{"tipo": "espacio", "expandir": true},
+			{"tipo": "boton", "texto": "X", "accion": "ui:cerrar", "tooltip": "Cerrar (M o Esc)"}
+		]},
+		{"tipo": "mapa_region"},
+		{"tipo": "texto", "texto": "Tú (flecha) · Guaridas (rojo) · Gente (amarillo) · Arcos (rombos) · Misión y contrato (anillos)", "estilo": "tenue", "tam": 12}
+	]
+}

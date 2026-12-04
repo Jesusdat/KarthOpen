@@ -30,7 +30,7 @@
 					]}
 				}
 			]},
-			{"titulo": "Custodia", "hijos": [
+			{"titulo": "Voces", "hijos": [
 				{"tipo": "texto", "texto": "(la voz todavía no te ha hablado)", "estilo": "tenue", "visible": "@!diario.voces"},
 				{"tipo": "lista", "ancho": 540, "alto": 420, "separacion": 8, "repetir": "@diario.voces", "como": "v", "elemento":
 					{"tipo": "texto", "texto": "«{v.texto}»", "ajustar": true, "tamano": [520, 0], "tam": 14, "color": "#bff4ff"}
