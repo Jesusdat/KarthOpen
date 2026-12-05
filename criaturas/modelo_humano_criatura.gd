@@ -7,6 +7,8 @@ extends Node3D
 const NOMBRES := {"atacar": "golpe", "caminar": "caminar", "quieto": "quieto", "morir": "morir", "recibir": "recibir"}
 
 var cuerpo: CuerpoHumano
+var agarre := ""             # del arma que lleva ("", "dos_manos", "pistola", "rifle")
+var ataque := "cuerpo"       # tipo del ataque que prepara (lo pone la criatura)
 var _anim: AnimationPlayer
 var _actual := ""
 var _destello: ShaderMaterial
@@ -18,7 +20,8 @@ static func crear(receta := {}, bando := "colonos", escala := 1.0, arma := "") -
 	m.cuerpo = CuerpoHumano.crear(receta, bando)
 	m.add_child(m.cuerpo)
 	if arma != "":
-		m.cuerpo.ready.connect(func() -> void: m.cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", arma, "modelo", ""))))
+		m.agarre = String(DatosCfg.valor("res://datos/objetos.cfg", arma, "agarre", ""))
+		m.cuerpo.ready.connect(func() -> void: m.cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", arma, "modelo", "")), m.agarre))
 	m.scale = Vector3.ONE * escala
 	return m
 
@@ -30,7 +33,7 @@ func _ready() -> void:
 func reproducir(nombre: String, velocidad := 1.0, reiniciar := false) -> void:
 	if _anim == null:
 		return
-	var a := String(NOMBRES.get(nombre, nombre))
+	var a := _segun_arma(String(NOMBRES.get(nombre, nombre)))
 	if a == "caminar" and velocidad >= 1.2 and _anim.has_animation("correr"):
 		a = "correr"                 # persiguiendo: corre
 		velocidad *= 0.75
@@ -48,7 +51,7 @@ func reproducir(nombre: String, velocidad := 1.0, reiniciar := false) -> void:
 func congelar(nombre: String, t: float) -> void:
 	if _anim == null:
 		return
-	var a := String(NOMBRES.get(nombre, nombre))
+	var a := _segun_arma(String(NOMBRES.get(nombre, nombre)))
 	if not _anim.has_animation(a):
 		return
 	if _actual != a:
@@ -56,6 +59,19 @@ func congelar(nombre: String, t: float) -> void:
 		_anim.play(a)
 	_anim.pause()
 	_anim.seek(_anim.get_animation(a).length * clampf(t, 0.0, 1.0) * 0.45, true)
+
+
+## Con armas de fuego, los ataques a distancia disparan; con dos manos, estocada; y la postura cambia.
+func _segun_arma(a: String) -> String:
+	var otra := a
+	if a == "golpe":
+		if agarre in ["pistola", "rifle"] and ataque != "cuerpo":
+			otra = "disparar_rifle" if agarre == "rifle" else "disparar"
+		elif agarre == "dos_manos":
+			otra = "golpe_dos"
+	elif a == "quieto" and agarre in ["dos_manos", "rifle"]:
+		otra = "quieto_dos" if agarre == "dos_manos" else "quieto_rifle"
+	return otra if _anim and _anim.has_animation(otra) else a
 
 
 ## ¿Tiene esta animación? (para que la criatura elija cómo morir)

@@ -18,12 +18,23 @@ var receta := {}
 var _modelo: Node3D
 var _materiales := {}       # nombre del material -> StandardMaterial3D propio de este cuerpo
 var _arma_ruta := ""
+var _agarre := ""
 var _arma: Node3D
 
 ## Cómo queda un arma en la mano derecha (en el espacio del hueso hand_r): su +Y (la hoja o el
 ## cañón) sale del puño hacia adelante y arriba en la pose "quieto"; sale de medir el hueso.
 const AGARRE := Transform3D(Basis(Vector3(0.5743, 0.0139, -0.8185), Vector3(0.6628, 0.5789, 0.4749),
 		Vector3(0.4805, -0.8153, 0.3233)), Vector3(0, 0.08, 0))
+## Armas de dos manos y de fuego: medidas para que apunten al frente en "golpe_dos" (estocada),
+## "disparar" (pistola) y "disparar_rifle".
+const AGARRES := {
+	"dos_manos": Transform3D(Basis(Vector3(-0.7429, 0.1878, 0.6426), Vector3(-0.3779, 0.6747, -0.634),
+			Vector3(-0.5526, -0.7138, -0.4303)), Vector3(-0.0337, 0.0492, -0.0533)),
+	"pistola": Transform3D(Basis(Vector3(-0.6591, 0.072, 0.7486), Vector3(-0.5217, 0.6731, -0.5241),
+			Vector3(-0.5417, -0.736, -0.4061)), Vector3(-0.0451, 0.049, -0.0444)),
+	"rifle": Transform3D(Basis(Vector3(-0.8103, 0.0216, 0.5856), Vector3(-0.5726, 0.1832, -0.7991),
+			Vector3(-0.1245, -0.9828, -0.1361)), Vector3(-0.0465, 0.0083, -0.0646)),
+}
 
 
 static func catalogo(nombre_bando := "colonos") -> Dictionary:
@@ -56,7 +67,7 @@ func _ready() -> void:
 			if not _materiales.has(nombre):
 				_materiales[nombre] = base.duplicate()
 			m.set_surface_override_material(s, _materiales[nombre])
-	for nombre_anim in ["quieto", "caminar", "apuntar", "correr", "saltar"]:
+	for nombre_anim in ["quieto", "caminar", "apuntar", "correr", "saltar", "quieto_dos", "quieto_rifle"]:
 		var ap := animacion()
 		if ap and ap.has_animation(nombre_anim):
 			ap.get_animation(nombre_anim).loop_mode = Animation.LOOP_LINEAR
@@ -64,7 +75,7 @@ func _ready() -> void:
 	if _arma_ruta != "":          # pidieron un arma antes de que el cuerpo existiera
 		var pendiente := _arma_ruta
 		_arma_ruta = ""
-		poner_arma(pendiente)
+		poner_arma(pendiente, _agarre)
 
 
 ## Viste el cuerpo con una receta (se valida contra el catálogo; nunca falla).
@@ -79,10 +90,11 @@ func aplicar(nueva: Dictionary) -> void:
 
 
 ## Pone en la mano derecha el modelo de un arma (JSON de piezas, modelos/armas/). "" = sin arma.
-func poner_arma(ruta: String) -> void:
-	if ruta == _arma_ruta and (ruta == "" or is_instance_valid(_arma)):
+func poner_arma(ruta: String, agarre := "") -> void:
+	if ruta == _arma_ruta and agarre == _agarre and (ruta == "" or is_instance_valid(_arma)):
 		return
 	_arma_ruta = ruta
+	_agarre = agarre
 	if is_instance_valid(_arma):
 		_arma.get_parent().queue_free()
 	_arma = null
@@ -100,7 +112,7 @@ func poner_arma(ruta: String) -> void:
 	esqueleto[0].add_child(mano)
 	_arma = ModelBuilder.construir(datos)["nodo"]
 	_arma.name = "Arma"
-	_arma.transform = AGARRE
+	_arma.transform = AGARRES.get(agarre, AGARRE)
 	mano.add_child(_arma)
 
 

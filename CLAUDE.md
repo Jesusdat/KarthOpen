@@ -26,12 +26,16 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
 - Cuerpo humano: el de MPFB2 (`modelos/humano/humano.glb`), hecho con
   `herramientas/blender/mpfb/exportar_humano.py` (formas en `formas_humano.json`). En Godot,
   Animaciones (en el exportador, `animaciones()`): quieto, caminar, correr, esquivar,
-  recibir, golpe, golpe_pesado, apuntar, saltar y morir. `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
+  recibir, golpe, golpe_pesado, apuntar, saltar y morir; con armas: quieto_dos, golpe_dos,
+  disparar, quieto_rifle y disparar_rifle. `CuerpoHumano` lo viste con una receta del kit de apariencia de Karth (`kit/apariencia`,
   catálogo `datos/apariencia.cfg`). El creador es `ui/creador_personaje.gd`; la receta va en
   `Ficha.apariencia` y se guarda con la partida. Los NPC "humano" usan una receta al azar fija.
 - Armas en la mano: cada arma de objetos.cfg tiene `modelo` = JSON de piezas en `modelos/armas/`
   (formato de `modelos/model_builder.gd`, +Y = hoja/cañón, origen = empuñadura). `CuerpoHumano.poner_arma`
   lo pega al hueso hand_r (`AGARRE`); los enemigos humanos usan la clave `arma` de criaturas.cfg.
+  `agarre` del arma ("dos_manos", "pistola", "rifle"; vacío = una mano) cambia el agarre (`AGARRES`),
+  la postura y el ataque: dos manos usa [ataque_dos_manos]; las de fuego disparan ([disparo_<agarre>],
+  pesado = [disparo_cargado], que atraviesa) con `Jugador._disparar`.
 - Interfaz del jugador (HUD, elegir clase, mochila, ratón) en el nodo `Interfaz` (`ui/interfaz.gd`).
 - Partida (bando, créditos, Ecos, Sincronía, implantes, misiones, guardado en
   `user://karth_open_partida.json`) en el autoload `Partida`. La Sincronía usa la copia de
@@ -65,7 +69,7 @@ con el lore de Cenizas de Karth. Un jugador, sin red. Godot 4.7.2, Forward+, Jol
   5 (menú, bando, misiones, NPC, Sincronía, criaturas nuevas, guardado) y 6 (creador de
   personajes con MPFB2), 7 (contratos y diario), 8 (segunda región y viajes), 9 (bando de la Progenie en La Colmena), 10 (animaciones del humano), 11 (bando de los Antiguos en el Santuario Velado) 
   12 (mundo conectado: arcos entre regiones y todas las misiones alcanzables), 13 (guía del HUD),
-  14 (mapa de la región) y 15 (armas en la mano) — deben terminar
+  14 (mapa de la región), 15 (armas en la mano) y 16 (armas de dos manos y de fuego) — deben terminar
   en "TODO BIEN".
   Redirigir la salida a un archivo (con `| head` se queda colgado por el búfer).
 - Antes de subir: `godot --headless --import` sin errores y las pruebas en verde.

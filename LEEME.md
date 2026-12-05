@@ -157,3 +157,6 @@ Selecciona el nodo **Terreno** en la escena y usa el panel **Terreno** (dock der
     nombre), gente, arcos y un anillo en el destino de la misión y del contrato.
 15. ✅ Armas en la mano: pistola, rifle, lanza, pico, dos espadas, el espolón y la vara de luz (modelos
     de piezas en modelos/armas/); cambian al equipar, siguen la animación, y los enemigos humanos van armados.
+16. ✅ Armas de dos manos y de fuego: con lanza, pico o vara esperas en guardia y el ataque es una estocada
+    larga; con pistola o rifle el ataque dispara al frente (22 / 34 m) y el cargado atraviesa a varios.
+    Los milicianos y francotiradores disparan su rifle.

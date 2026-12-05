@@ -443,6 +443,57 @@ def animaciones(rig):
         return t
     acciones.append(poses(rig, "morir", [(1, dict(reposo)), (9, flojo), (22, tumbado(-60)), (30, tumbado(-88)), (36, tumbado(-88))]))
 
+    # ---------------------------------------------------------------- armas de dos manos y disparo
+    def con(t, **extra):
+        t = dict(t)
+        t.update(extra)
+        return t
+
+    def juntas(t, ade_l, codo_l, ade_r, codo_r, cierra_l=24.0, cierra_r=24.0, ante=1.7):
+        """Brazos al frente que se cierran hacia el centro (para agarrar algo con las dos manos).
+        cierra: grados que el brazo gira hacia el centro; el antebrazo gira 'ante' veces eso."""
+        t["upperarm_l"] = _rot(Z, -cierra_l) @ _rot(X, ade_l) @ _rot(Y, BAJA)
+        t["upperarm_r"] = _rot(Z, cierra_r) @ _rot(X, ade_r) @ _rot(Y, -BAJA)
+        t["lowerarm_l"] = _rot(Z, -cierra_l * ante) @ _rot(X, ade_l + codo_l) @ _rot(Y, BAJA)
+        t["lowerarm_r"] = _rot(Z, cierra_r * ante) @ _rot(X, ade_r + codo_r) @ _rot(Y, -BAJA)
+        return t
+
+    # quieto_dos: lanza, pico o vara agarrados con las dos manos frente a la cintura
+    dos = juntas({}, -28, -52, -24, -58)
+    dos["spine_02"] = _rot(X, 3)
+    acciones.append(poses(rig, "quieto_dos", [(1, dos), (31, con(dos, spine_02=_rot(X, 4.5))), (61, dos)]))
+
+    # golpe_dos: echar el arma atrás y clavarla al frente con las dos manos (0.7 s)
+    atras = juntas({}, 8, -100, 14, -105, 14, 18)
+    atras["spine_02"] = _rot(X, -6) @ _rot(Z, -16)
+    piernas(atras, -8, 14, 14, 12)
+    estocada = juntas({}, -78, -10, -72, -14, 18, 14, 1.3)
+    estocada["spine_02"] = _rot(X, 16) @ _rot(Z, 10)
+    piernas(estocada, -42, 55, 22, 22)
+    estocada["_bajar"] = 0.1
+    acciones.append(poses(rig, "golpe_dos", [(1, dos), (7, atras), (11, estocada), (15, estocada), (21, dos)]))
+
+    # disparar: pistola con el brazo derecho estirado al frente; culatazo hacia arriba (0.4 s)
+    apunta = brazos({}, -10, -15, -84, -4)
+    apunta["upperarm_r"] = _rot(Z, 8) @ apunta["upperarm_r"]
+    apunta["lowerarm_r"] = _rot(Z, 8) @ apunta["lowerarm_r"]
+    apunta["spine_02"] = _rot(Z, 8)
+    retroceso = con(apunta)
+    retroceso["upperarm_r"] = _rot(Z, 8) @ _rot(X, -96) @ _rot(Y, -BAJA)
+    retroceso["lowerarm_r"] = _rot(Z, 8) @ _rot(X, -114) @ _rot(Y, -BAJA)
+    retroceso["spine_02"] = _rot(X, -4) @ _rot(Z, 8)
+    acciones.append(poses(rig, "disparar", [(1, apunta), (3, retroceso), (12, apunta)]))
+
+    # quieto_rifle y disparar_rifle: el rifle cruzado; al disparar, al hombro con la izquierda en el cañón
+    rifle_bajo = juntas({}, -38, -42, -18, -70, 30, 10, 1.5)
+    rifle_bajo["spine_02"] = _rot(X, 3)
+    acciones.append(poses(rig, "quieto_rifle", [(1, rifle_bajo), (31, con(rifle_bajo, spine_02=_rot(X, 4.5))), (61, rifle_bajo)]))
+    rifle_arriba = juntas({}, -70, -14, -40, -80, 30, 16, 1.2)
+    rifle_arriba["spine_02"] = _rot(Z, 12)
+    rifle_golpe = juntas({}, -74, -18, -36, -88, 30, 16, 1.2)
+    rifle_golpe["spine_02"] = _rot(X, -7) @ _rot(Z, 12)
+    acciones.append(poses(rig, "disparar_rifle", [(1, rifle_arriba), (3, rifle_golpe), (15, rifle_arriba)]))
+
     rig.animation_data.action = None
     return acciones
 

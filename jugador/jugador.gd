@@ -65,6 +65,7 @@ var _t_aturdido := 0.0
 var _inv_golpe := 0.0
 var _t_muerto := 0.0
 var _t_aire := 0.0
+var agarre := ""                  # del arma: "", "dos_manos", "pistola" o "rifle" (objetos.cfg)
 var _ultimo_golpeado: Node3D
 var _t_mostrar_objetivo := 0.0
 var _t_escudo := 0.0
@@ -96,7 +97,7 @@ func _ready() -> void:
 	_m = DatosCfg.seccion(DATOS, "jugador")
 	_e = DatosCfg.seccion(DATOS, "esquiva")
 	_s = DatosCfg.seccion(DATOS, "estamina")
-	for sec in ["jugador", "ataque_ligero", "ataque_pesado", "bloqueo", "fijar", "sensacion"]:
+	for sec in ["jugador", "ataque_ligero", "ataque_pesado", "ataque_dos_manos", "disparo_pistola", "disparo_rifle", "disparo_cargado", "bloqueo", "fijar", "sensacion"]:
 		_c[sec] = DatosCfg.seccion(COMBATE, sec)
 	estamina_max = float(_s.get("maxima", 100.0))
 	estamina = estamina_max
@@ -137,9 +138,10 @@ func _aplicar_ficha() -> void:
 	_mult_vel = ficha.mult_velocidad()
 	if habilidades.ids.is_empty() and ficha.clase != "":
 		habilidades.poner(ficha.habilidades())
+	var item := String(ficha.equipo.get("arma", ""))
+	agarre = String(DatosCfg.valor("res://datos/objetos.cfg", item, "agarre", "")) if item != "" else ""
 	if cuerpo:
-		var item := String(ficha.equipo.get("arma", ""))
-		cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", item, "modelo", "")) if item != "" else "")
+		cuerpo.poner_arma(String(DatosCfg.valor("res://datos/objetos.cfg", item, "modelo", "")) if item != "" else "", agarre)
 
 
 ## Coloca al jugador y recuerda ese punto como inicio (para cuando cae o muere).
@@ -336,6 +338,18 @@ func _empezar_ataque(tipo: String) -> void:
 	if estamina <= 0.0 or not is_on_floor():
 		return
 	var datos: Dictionary = _c["ataque_" + tipo]
+	var dispara := agarre in ["pistola", "rifle"]
+	if dispara:
+		datos = _c["disparo_" + agarre].duplicate()
+		if tipo == "pesado":
+			var cargado: Dictionary = _c["disparo_cargado"]
+			datos.merge(cargado, true)
+			datos["dano"] = float(_c["disparo_" + agarre].get("dano", 10.0)) * float(cargado.get("mult_dano", 2.5))
+			datos["aturdir"] = float(_c["disparo_" + agarre].get("aturdir", 8.0)) * float(cargado.get("mult_aturdir", 3.0))
+		datos["disparo"] = true
+		datos["avance"] = 0.0
+	elif tipo == "ligero" and agarre == "dos_manos":
+		datos = _c["ataque_dos_manos"]
 	if tipo == "ligero":
 		var ventana := float(datos.get("ventana_combo", 0.3))
 		if _t_desde_ataque > ventana + 0.15:
@@ -355,7 +369,13 @@ func _empezar_ataque(tipo: String) -> void:
 	_combo_pedido = false
 	estado = Estado.ATACANDO
 	corriendo = false
-	var anim_golpe := "golpe_pesado" if tipo == "pesado" and _anim and _anim.has_animation("golpe_pesado") else "golpe"
+	var anim_golpe := "golpe_pesado" if tipo == "pesado" else "golpe"
+	if dispara:
+		anim_golpe = "disparar_rifle" if agarre == "rifle" else "disparar"
+	elif agarre == "dos_manos" and tipo == "ligero":
+		anim_golpe = "golpe_dos"
+	if _anim and not _anim.has_animation(anim_golpe):
+		anim_golpe = "golpe"
 	if _anim and _anim.has_animation(anim_golpe):
 		var total := float(datos.get("preparacion", 0.1)) + float(datos.get("activo", 0.1)) + float(datos.get("recuperacion", 0.3)) * 0.5
 		_anim.play(anim_golpe, 0.05)
@@ -381,7 +401,12 @@ func _atacando(delta: float, dir_entrada: Vector3) -> void:
 		_frenar(delta, 30.0)
 
 	if t >= prep and t < prep + activo:
-		_golpear(a)
+		if a.get("disparo", false):
+			if not _ataque.has("disparado"):
+				_ataque["disparado"] = true
+				_disparar(a)
+		else:
+			_golpear(a)
 
 	var fin := prep + activo + rec
 	# Al final de la recuperación se puede esquivar o encadenar el combo.
@@ -424,6 +449,55 @@ func _golpear(a: Dictionary) -> void:
 	}
 	var centro := global_position + Vector3.UP * 1.0 + dir * float(a.get("alcance", 1.3))
 	var res := Golpe.aplicar_en_area(get_tree(), "criaturas", centro, float(a.get("radio", 1.2)), golpe, _ataque["ya"])
+	_mostrar_golpes(res, fuerte)
+
+
+## Dispara al frente: busca enemigos dentro del cono (alcance, ángulo); el fijado tiene preferencia.
+## El disparo cargado atraviesa a varios en línea.
+func _disparar(a: Dictionary) -> void:
+	var dir: Vector3 = _ataque["dir"]
+	var fuerte: bool = _ataque["tipo"] == "pesado"
+	var alcance := float(a.get("alcance", 20.0))
+	var cono := cos(deg_to_rad(float(a.get("angulo", 12.0))))
+	var pecho := global_position + Vector3.UP * 1.35
+	var candidatos := []
+	for n in get_tree().get_nodes_in_group("criaturas"):
+		var c := n as Node3D
+		if c == null or not c.get("vivo"):
+			continue
+		var v := c.global_position - global_position
+		v.y = 0
+		var d := v.length()
+		if d > alcance or d < 0.01:
+			continue
+		var alineado := v.normalized().dot(Vector3(dir.x, 0, dir.z).normalized())
+		if alineado >= cono or c == fijado:
+			candidatos.append([d - (100.0 if c == fijado else 0.0), c])
+	candidatos.sort_custom(func(x, y): return x[0] < y[0])
+	var cuantos := int(a.get("atraviesa", 1)) if fuerte else 1
+	var golpe := {
+		"dano": float(a.get("dano", 10.0)) + ficha.dano_extra(),
+		"aturdir": float(a.get("aturdir", 6.0)),
+		"empuje": float(a.get("empuje", 1.0)),
+		"origen": self, "fuerte": fuerte,
+	}
+	var res := []
+	for par in candidatos.slice(0, cuantos):
+		var c: Node3D = par[1]
+		res.append_array(Golpe.aplicar_en_area(get_tree(), "criaturas", c.global_position + Vector3.UP * 1.0, 0.3, golpe, _ataque["ya"]))
+	# cómo se ve: el rayo sale de la boca del arma hasta el primero, o hasta el alcance
+	var boca := pecho + dir * 0.6
+	if cuerpo and cuerpo.arma():
+		var arma := cuerpo.arma()
+		boca = arma.global_position + arma.global_basis.y.normalized() * (0.6 if agarre == "rifle" else 0.3)
+	var hasta: Vector3 = (candidatos[0][1] as Node3D).global_position + Vector3.UP * 1.0 if not candidatos.is_empty() else pecho + dir * alcance
+	var bando := ficha.faccion if ficha.faccion != "" else "colonos"
+	Efectos.sonido("disparo_cargado" if fuerte else "disparo_" + bando, boca)
+	Efectos.fx.proyectil("disparo_cargado" if fuerte else "disparo_" + bando, boca, hasta)
+	_mostrar_golpes(res, fuerte)
+
+
+func _mostrar_golpes(res: Array, fuerte: bool) -> void:
 	var sens: Dictionary = _c["sensacion"]
 	for r in res:
 		if r["resultado"] == "":
@@ -662,6 +736,10 @@ func _animar() -> void:
 	_t_aire = _t_aire + get_physics_process_delta_time() if not is_on_floor() else 0.0
 	var horizontal := Vector2(velocity.x, velocity.z).length()
 	var nombre := "quieto"
+	if agarre == "dos_manos" and _anim.has_animation("quieto_dos"):
+		nombre = "quieto_dos"
+	elif agarre == "rifle" and _anim.has_animation("quieto_rifle"):
+		nombre = "quieto_rifle"
 	var vel := 1.0
 	if _t_aire > 0.15 and _anim.has_animation("saltar"):
 		nombre = "saltar"

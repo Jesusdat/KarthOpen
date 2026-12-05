@@ -205,6 +205,8 @@ func _prepara(delta: float) -> void:
 		if hacia.length() > 0.1:
 			_dir_ataque = _dir_ataque.slerp(hacia.normalized(), clampf(delta * 6.0 * (1.0 - _t / prep), 0.0, 1.0)).normalized()
 	_mirar(_dir_ataque, delta, 3.0)
+	if _modelo is ModeloHumanoCriatura:
+		_modelo.ataque = String(a.get("tipo", "cuerpo"))
 	if _modelo:
 		_modelo.congelar("atacar", 0.33 * clampf(_t / prep, 0.0, 1.0))
 	if _marca_area:

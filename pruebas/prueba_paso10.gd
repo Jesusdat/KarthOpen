@@ -33,6 +33,7 @@ func _correr() -> void:
 	await _esperar(20)
 	jugador = escena.get_node("Jugador")
 	jugador.elegir_clase("soldado")
+	jugador.ficha.desequipar("arma")        # a mano limpia: los golpes de siempre (las armas, en la prueba 16)
 	UIBuilder.cerrar_todo()
 	for g in get_tree().get_nodes_in_group("guaridas_prueba"):
 		for c in (g as Guarida).vivas:
